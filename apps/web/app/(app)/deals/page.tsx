@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type DragEvent, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type DragEvent, type FormEvent } from "react";
+
 import {
   cardClass,
   dangerButtonClass,
@@ -59,7 +60,10 @@ function toInput(deal: Deal): DealInput {
   };
 }
 
-export default function DealsPage() {
+export default function DealsPage() { return <Suspense><DealsPageInner /></Suspense>; }
+
+function DealsPageInner() {
+
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -110,6 +114,7 @@ export default function DealsPage() {
         const initial =
           pipelineData.find((pipeline) => pipeline.is_default) ?? pipelineData[0];
         if (initial) setPipelineId(initial.id);
+        if (new URLSearchParams(window.location.search).get("new") === "1") setShowForm(true);
         setError("");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load deals");

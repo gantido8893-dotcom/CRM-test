@@ -1,17 +1,17 @@
 export const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900";
+  "w-full rounded-md border border-[#eaeaea] bg-white px-3 py-2 text-[13px] text-[#171717] outline-none transition placeholder:text-[#999] focus:border-[#999]";
 
 export const primaryButtonClass =
-  "rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-zinc-200";
+  "inline-flex items-center justify-center rounded-md bg-[#171717] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-black disabled:opacity-50";
 
 export const secondaryButtonClass =
-  "rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900";
+  "inline-flex items-center justify-center rounded-md border border-[#eaeaea] bg-white px-3.5 py-2 text-[13px] font-medium text-[#171717] transition hover:border-[#999] hover:bg-[#fafafa] disabled:opacity-50";
 
 export const dangerButtonClass =
-  "text-sm font-medium text-red-600 hover:underline dark:text-red-400";
+  "text-[13px] font-medium text-[#e00] hover:underline";
 
 export const cardClass =
-  "rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950";
+  "rounded-lg border border-[#eaeaea] bg-white";
 
 export const labelClass =
-  "mb-1 block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+  "mb-1.5 block text-[12px] font-medium text-[#666]";

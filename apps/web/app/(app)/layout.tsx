@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Sidebar from "@/components/sidebar";
+import AppShell from "@/components/shell/app-shell";
 import { getSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,11 +12,13 @@ export default async function AppLayout({
 }) {
   if (!getSupabaseEnv()) {
     return (
-      <main className="p-8">
-        <h1 className="text-lg font-semibold">Supabase not configured</h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          Copy apps/web/.env.example to .env.local and set the Supabase values.
-        </p>
+      <main className="flex min-h-screen items-center justify-center bg-[#fafafa] p-8 text-[#171717]">
+        <div className="max-w-md rounded-lg border border-[#eaeaea] bg-white p-6">
+          <h1 className="text-lg font-semibold">Supabase not configured</h1>
+          <p className="mt-2 text-sm text-[#666]">
+            Copy apps/web/.env.example to .env.local and set the Supabase values.
+          </p>
+        </div>
       </main>
     );
   }
@@ -25,10 +27,14 @@ export default async function AppLayout({
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");
 
+  const name =
+    (data.user.user_metadata?.full_name as string | undefined) ||
+    (data.user.user_metadata?.name as string | undefined) ||
+    "";
+
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-black">
-      <Sidebar email={data.user.email ?? ""} />
-      <main className="min-w-0 flex-1 overflow-x-auto p-6">{children}</main>
-    </div>
+    <AppShell email={data.user.email ?? ""} name={name}>
+      {children}
+    </AppShell>
   );
 }

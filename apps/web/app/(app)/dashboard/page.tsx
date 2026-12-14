@@ -22,8 +22,8 @@ const cards = [
 export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-      <p className="mt-1 text-sm text-zinc-500">
+      <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Dashboard</h1>
+      <p className="mt-1 text-sm text-[#666]">
         Start with companies, then contacts, then deals.
       </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -31,10 +31,10 @@ export default function DashboardPage() {
           <Link
             key={card.href}
             href={card.href}
-            className="rounded-xl border border-zinc-200 bg-white p-4 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600"
+            className="rounded-lg border border-zinc-200 bg-white p-4 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600"
           >
             <p className="font-medium">{card.title}</p>
-            <p className="mt-1 text-sm text-zinc-500">{card.description}</p>
+            <p className="mt-1 text-sm text-[#666]">{card.description}</p>
           </Link>
         ))}
       </div>

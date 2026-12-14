@@ -21,7 +21,7 @@ export default function ApiCheck() {
   }
 
   return (
-    <div className="mt-6 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="mt-6 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
       <button
         type="button"
         onClick={check}

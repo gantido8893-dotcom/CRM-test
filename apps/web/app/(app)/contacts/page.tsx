@@ -170,8 +170,8 @@ export default function ContactsPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Contacts</h1>
+          <p className="mt-1 text-sm text-[#666]">
             {loading ? "Loading..." : `${items.length} total`}
           </p>
         </div>
@@ -181,7 +181,7 @@ export default function ContactsPage() {
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="mt-4 rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
@@ -310,7 +310,7 @@ export default function ContactsPage() {
 
       <div className={`mt-4 overflow-x-auto ${cardClass}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500 dark:border-zinc-800">
+          <thead className="border-b border-zinc-200 text-xs uppercase text-[#666] dark:border-zinc-800">
             <tr>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Company</th>
@@ -329,14 +329,14 @@ export default function ContactsPage() {
                 <td className="px-4 py-3 font-medium">
                   {`${item.first_name} ${item.last_name}`.trim()}
                 </td>
-                <td className="px-4 py-3 text-zinc-500">
+                <td className="px-4 py-3 text-[#666]">
                   {item.company_id
                     ? companyNames.get(item.company_id) ?? "-"
                     : "-"}
                 </td>
-                <td className="px-4 py-3 text-zinc-500">{item.email ?? "-"}</td>
-                <td className="px-4 py-3 text-zinc-500">{item.phone ?? "-"}</td>
-                <td className="px-4 py-3 text-zinc-500">
+                <td className="px-4 py-3 text-[#666]">{item.email ?? "-"}</td>
+                <td className="px-4 py-3 text-[#666]">{item.phone ?? "-"}</td>
+                <td className="px-4 py-3 text-[#666]">
                   {formatDate(item.created_at)}
                 </td>
                 <td className="px-4 py-3">
@@ -361,7 +361,7 @@ export default function ContactsPage() {
             ))}
             {!loading && items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-zinc-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-[#666]">
                   No contacts yet.
                 </td>
               </tr>

@@ -96,14 +96,14 @@ export default function EmailsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Emails</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Emails</h1>
+        <p className="mt-1 text-sm text-[#666]">
           {loading ? "Loading..." : `${threads.length} synced threads`}
         </p>
       </div>
 
       {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
@@ -127,7 +127,7 @@ export default function EmailsPage() {
                   <p className="truncate font-medium">
                     {thread.subject ?? "(no subject)"}
                   </p>
-                  <p className={`truncate text-xs ${active ? "opacity-80" : "text-zinc-500"}`}>
+                  <p className={`truncate text-xs ${active ? "opacity-80" : "text-[#666]"}`}>
                     {thread.contact_name ?? thread.company_name ?? "Unlinked"} ·{" "}
                     {thread.message_count} msg
                   </p>
@@ -135,7 +135,7 @@ export default function EmailsPage() {
               );
             })}
             {!loading && threads.length === 0 ? (
-              <p className="px-2 py-4 text-sm text-zinc-500">
+              <p className="px-2 py-4 text-sm text-[#666]">
                 No threads yet. Connect a mailbox and run a sync on the Integrations page.
               </p>
             ) : null}
@@ -144,14 +144,14 @@ export default function EmailsPage() {
 
         <section className={`${cardClass} p-4 lg:col-span-2`}>
           {!selected ? (
-            <p className="text-sm text-zinc-500">Select a thread to view messages.</p>
+            <p className="text-sm text-[#666]">Select a thread to view messages.</p>
           ) : (
             <div className="space-y-4">
               <div>
                 <h2 className="text-lg font-medium">
                   {selected.thread.subject ?? "(no subject)"}
                 </h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-[#666]">
                   {selected.messages.length} messages · linked to{" "}
                   {selected.thread.contact_name ?? "no contact"}
                   {selected.thread.linked_manually ? " (manual)" : ""}
@@ -164,14 +164,14 @@ export default function EmailsPage() {
                     key={message.id}
                     className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800"
                   >
-                    <header className="flex flex-wrap justify-between gap-2 text-xs text-zinc-500">
+                    <header className="flex flex-wrap justify-between gap-2 text-xs text-[#666]">
                       <span>
                         {message.direction === "outbound" ? "You" : message.from_name || message.from_email}
                         {message.from_email ? ` <${message.from_email}>` : ""}
                       </span>
                       <span>{message.sent_at ? new Date(message.sent_at).toLocaleString() : ""}</span>
                     </header>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-zinc-700 dark:text-zinc-300">
+                    <p className="mt-2 whitespace-pre-wrap break-words text-[#444]">
                       {message.body_text ?? message.snippet ?? "(no content)"}
                     </p>
                   </article>

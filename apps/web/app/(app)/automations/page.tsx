@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -161,14 +161,14 @@ export default function AutomationsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Automations</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Automations</h1>
+        <p className="mt-1 text-sm text-[#666]">
           {loading ? "Loading..." : `${rules.length} rules, ${templates.length} templates`}
         </p>
       </div>
 
       {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
@@ -272,7 +272,7 @@ export default function AutomationsPage() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500 dark:border-zinc-800">
+            <thead className="border-b border-zinc-200 text-xs uppercase text-[#666] dark:border-zinc-800">
               <tr>
                 <th className="px-2 py-2">Name</th>
                 <th className="px-2 py-2">Trigger</th>
@@ -284,8 +284,8 @@ export default function AutomationsPage() {
               {rules.map((rule) => (
                 <tr key={rule.id} className="border-b border-zinc-100 dark:border-zinc-900">
                   <td className="px-2 py-2">{rule.name}</td>
-                  <td className="px-2 py-2 text-zinc-500">{rule.trigger_type}</td>
-                  <td className="px-2 py-2 text-zinc-500">{rule.enabled ? "Yes" : "No"}</td>
+                  <td className="px-2 py-2 text-[#666]">{rule.trigger_type}</td>
+                  <td className="px-2 py-2 text-[#666]">{rule.enabled ? "Yes" : "No"}</td>
                   <td className="px-2 py-2 text-right">
                     <button
                       type="button"
@@ -320,7 +320,7 @@ export default function AutomationsPage() {
               ))}
               {!loading && rules.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-2 py-6 text-center text-zinc-500">No rules yet.</td>
+                  <td colSpan={4} className="px-2 py-6 text-center text-[#666]">No rules yet.</td>
                 </tr>
               ) : null}
             </tbody>
@@ -378,7 +378,7 @@ export default function AutomationsPage() {
             <div key={template.id} className="flex items-center justify-between rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
               <div>
                 <p className="font-medium">{template.name}</p>
-                <p className="text-sm text-zinc-500">{template.subject}</p>
+                <p className="text-sm text-[#666]">{template.subject}</p>
               </div>
               <div className="flex gap-3">
                 <button
@@ -408,7 +408,7 @@ export default function AutomationsPage() {
               </div>
             </div>
           ))}
-          {!loading && templates.length === 0 ? <p className="text-sm text-zinc-500">No templates yet.</p> : null}
+          {!loading && templates.length === 0 ? <p className="text-sm text-[#666]">No templates yet.</p> : null}
         </div>
       </section>
 
@@ -419,12 +419,12 @@ export default function AutomationsPage() {
             <div key={run.id} className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
               <div className="flex justify-between">
                 <span className="font-medium">Run #{run.id}</span>
-                <span className="text-zinc-500">{run.status}</span>
+                <span className="text-[#666]">{run.status}</span>
               </div>
-              <p className="mt-1 text-xs text-zinc-500">{formatDate(run.created_at)}</p>
+              <p className="mt-1 text-xs text-[#666]">{formatDate(run.created_at)}</p>
             </div>
           ))}
-          {!loading && runs.length === 0 ? <p className="text-sm text-zinc-500">No automation runs yet.</p> : null}
+          {!loading && runs.length === 0 ? <p className="text-sm text-[#666]">No automation runs yet.</p> : null}
         </div>
       </section>
     </div>

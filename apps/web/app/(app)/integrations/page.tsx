@@ -109,8 +109,8 @@ function IntegrationsContent() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Email integrations</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Email integrations</h1>
+        <p className="mt-1 text-sm text-[#666]">
           Connect a mailbox to sync messages into your CRM timelines.
         </p>
       </div>
@@ -121,12 +121,12 @@ function IntegrationsContent() {
         </p>
       ) : null}
       {oauthError ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           Connection failed: {oauthError}
         </p>
       ) : null}
       {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
@@ -165,11 +165,11 @@ function IntegrationsContent() {
               <div>
                 <p className="font-medium">
                   {account.email}{" "}
-                  <span className="text-xs font-normal text-zinc-500">
+                  <span className="text-xs font-normal text-[#666]">
                     · {providerLabels[account.provider] ?? account.provider}
                   </span>
                 </p>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-[#666]">
                   {account.status === "error" ? "Error: " : "Last synced: "}
                   {account.status === "error"
                     ? account.last_error ?? "unknown"
@@ -199,12 +199,12 @@ function IntegrationsContent() {
             </div>
           ))}
           {!loading && accounts.length === 0 ? (
-            <p className="text-sm text-zinc-500">No mailboxes connected yet.</p>
+            <p className="text-sm text-[#666]">No mailboxes connected yet.</p>
           ) : null}
         </div>
       </section>
 
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-[#666]">
         Messages are fetched read-only and matched to contacts by email address. OAuth
         tokens are encrypted at rest with AES-256-GCM.
       </p>
@@ -214,7 +214,7 @@ function IntegrationsContent() {
 
 export default function IntegrationsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-zinc-500">Loading...</p>}>
+    <Suspense fallback={<p className="text-sm text-[#666]">Loading...</p>}>
       <IntegrationsContent />
     </Suspense>
   );

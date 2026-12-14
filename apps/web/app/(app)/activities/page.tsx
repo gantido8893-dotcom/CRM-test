@@ -225,8 +225,8 @@ export default function ActivitiesPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Activities</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Activities</h1>
+          <p className="mt-1 text-sm text-[#666]">
             {loading ? "Loading..." : `${visible.length} shown`}
           </p>
         </div>
@@ -236,7 +236,7 @@ export default function ActivitiesPage() {
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="mt-4 rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
@@ -350,7 +350,7 @@ export default function ActivitiesPage() {
             className={`rounded-full px-3 py-1 text-xs font-medium ${
               filter === value
                 ? "bg-zinc-900 text-white dark:bg-white dark:text-black"
-                : "border border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
+                : "border border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-[#888]"
             }`}
           >
             {value === "all" ? "All" : value === "open" ? "Open" : "Done"}
@@ -360,7 +360,7 @@ export default function ActivitiesPage() {
 
       <div className={`mt-4 overflow-x-auto ${cardClass}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500 dark:border-zinc-800">
+          <thead className="border-b border-zinc-200 text-xs uppercase text-[#666] dark:border-zinc-800">
             <tr>
               <th className="px-4 py-3">Done</th>
               <th className="px-4 py-3">Type</th>
@@ -384,19 +384,19 @@ export default function ActivitiesPage() {
                     aria-label={`Mark ${item.subject} done`}
                   />
                 </td>
-                <td className="px-4 py-3 capitalize text-zinc-500">{item.type}</td>
+                <td className="px-4 py-3 capitalize text-[#666]">{item.type}</td>
                 <td className="px-4 py-3">
-                  <p className={`font-medium ${item.completed_at ? "text-zinc-400 line-through" : ""}`}>
+                  <p className={`font-medium ${item.completed_at ? "text-[#888] line-through" : ""}`}>
                     {item.subject}
                   </p>
                   {item.body ? (
-                    <p className="mt-1 max-w-md truncate text-xs text-zinc-500">
+                    <p className="mt-1 max-w-md truncate text-xs text-[#666]">
                       {item.body}
                     </p>
                   ) : null}
                 </td>
-                <td className="px-4 py-3 text-zinc-500">{relatedLabel(item)}</td>
-                <td className="px-4 py-3 text-zinc-500">
+                <td className="px-4 py-3 text-[#666]">{relatedLabel(item)}</td>
+                <td className="px-4 py-3 text-[#666]">
                   {item.due_at ? formatDate(item.due_at) : "-"}
                 </td>
                 <td className="px-4 py-3">
@@ -421,7 +421,7 @@ export default function ActivitiesPage() {
             ))}
             {!loading && visible.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-zinc-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-[#666]">
                   No activities yet.
                 </td>
               </tr>

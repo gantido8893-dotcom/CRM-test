@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   cardClass,
   dangerButtonClass,
@@ -28,13 +28,15 @@ type FormState = {
 
 const emptyForm: FormState = { name: "", domain: "", industry: "", size: "" };
 
-export default function CompaniesPage() {
+export default function CompaniesPage() { return <Suspense><CompaniesPageInner /></Suspense>; }
+
+function CompaniesPageInner() {
   const [items, setItems] = useState<Company[]>([]);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("new") === "1");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);

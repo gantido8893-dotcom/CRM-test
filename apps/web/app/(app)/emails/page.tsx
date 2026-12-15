@@ -94,22 +94,23 @@ export default function EmailsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Emails</h1>
+        <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Inbox</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Emails</h1>
         <p className="mt-1 text-sm text-[#666]">
           {loading ? "Loading..." : `${threads.length} synced threads`}
         </p>
       </div>
 
       {error ? (
-        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <section className={`${cardClass} p-3 lg:col-span-1`}>
+      <div className="grid min-h-[60vh] gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <section className={`${cardClass} overflow-hidden p-2`}>
           <div className="space-y-1">
             {threads.map((thread) => {
               const active = selected?.thread.id === thread.id;
@@ -118,10 +119,10 @@ export default function EmailsPage() {
                   key={thread.id}
                   type="button"
                   onClick={() => openThread(thread)}
-                  className={`w-full rounded-lg px-3 py-2 text-left text-sm ${
+                  className={`w-full rounded-lg px-3 py-3 text-left text-sm transition ${
                     active
-                      ? "bg-zinc-900 text-white dark:bg-white dark:text-black"
-                      : "hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                      ? "bg-[#171717] text-white shadow-sm"
+                      : "hover:bg-[#fafafa]"
                   }`}
                 >
                   <p className="truncate font-medium">
@@ -142,7 +143,7 @@ export default function EmailsPage() {
           </div>
         </section>
 
-        <section className={`${cardClass} p-4 lg:col-span-2`}>
+        <section className={`${cardClass} min-w-0 p-5`}>
           {!selected ? (
             <p className="text-sm text-[#666]">Select a thread to view messages.</p>
           ) : (
@@ -158,11 +159,11 @@ export default function EmailsPage() {
                 </p>
               </div>
 
-              <div className="space-y-3">
+              <div className="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
                 {selected.messages.map((message) => (
                   <article
                     key={message.id}
-                    className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800"
+                    className="rounded-lg border border-[#eaeaea] p-3 text-sm"
                   >
                     <header className="flex flex-wrap justify-between gap-2 text-xs text-[#666]">
                       <span>
@@ -178,7 +179,7 @@ export default function EmailsPage() {
                 ))}
               </div>
 
-              <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+              <div className="rounded-lg border border-[#eaeaea] p-3">
                 <p className="mb-2 text-sm font-medium">Link this thread</p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>

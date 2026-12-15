@@ -21,17 +21,19 @@ export default function ApiCheck() {
   }
 
   return (
-    <div className="mt-6 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+    <div className="rounded-xl border border-[#eaeaea] bg-white p-5">
+      <p className="text-[13px] font-medium text-[#171717]">Connection check</p>
+      <p className="mt-1 text-sm text-[#666]">Verify the web app can call the API with your session.</p>
       <button
         type="button"
         onClick={check}
         disabled={loading}
-        className={primaryButtonClass}
+        className={`${primaryButtonClass} mt-4`}
       >
         {loading ? "Calling API..." : "Verify API token"}
       </button>
       {result ? (
-        <pre className="mt-4 overflow-auto rounded-lg bg-zinc-100 p-3 text-xs dark:bg-zinc-900">
+        <pre className="mt-4 max-h-48 overflow-auto rounded-md border border-[#eaeaea] bg-[#fafafa] p-3 text-[11px] text-[#444]">
           {result}
         </pre>
       ) : null}

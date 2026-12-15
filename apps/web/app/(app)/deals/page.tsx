@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState, type DragEvent, type FormEvent } from "react";
-
 import {
   cardClass,
   dangerButtonClass,
@@ -60,10 +59,15 @@ function toInput(deal: Deal): DealInput {
   };
 }
 
-export default function DealsPage() { return <Suspense><DealsPageInner /></Suspense>; }
+export default function DealsPage() {
+  return (
+    <Suspense>
+      <DealsPageInner />
+    </Suspense>
+  );
+}
 
 function DealsPageInner() {
-
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -73,6 +77,7 @@ function DealsPageInner() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverStage, setDragOverStage] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
 
   const stages = useMemo(
@@ -111,8 +116,7 @@ function DealsPageInner() {
         setPipelines(pipelineData);
         setDeals(dealData);
         setCompanies(companyData);
-        const initial =
-          pipelineData.find((pipeline) => pipeline.is_default) ?? pipelineData[0];
+        const initial = pipelineData.find((pipeline) => pipeline.is_default) ?? pipelineData[0];
         if (initial) setPipelineId(initial.id);
         if (new URLSearchParams(window.location.search).get("new") === "1") setShowForm(true);
         setError("");
@@ -130,9 +134,7 @@ function DealsPageInner() {
     const previous = deals;
     setDeals((current) =>
       current.map((item) =>
-        item.id === deal.id
-          ? { ...item, stage_id: stage.id, probability: stage.probability }
-          : item,
+        item.id === deal.id ? { ...item, stage_id: stage.id, probability: stage.probability } : item,
       ),
     );
     try {
@@ -141,9 +143,7 @@ function DealsPageInner() {
         stage_id: stage.id,
         probability: stage.probability,
       });
-      setDeals((current) =>
-        current.map((item) => (item.id === updated.id ? updated : item)),
-      );
+      setDeals((current) => current.map((item) => (item.id === updated.id ? updated : item)));
       setError("");
     } catch (err) {
       setDeals(previous);
@@ -159,6 +159,7 @@ function DealsPageInner() {
 
   function onDrop(event: DragEvent<HTMLDivElement>, stage: Stage) {
     event.preventDefault();
+    setDragOverStage(null);
     const id = draggingId ?? event.dataTransfer.getData("text/plain");
     setDraggingId(null);
     if (!id) return;
@@ -167,11 +168,7 @@ function DealsPageInner() {
   }
 
   function startCreate() {
-    setForm({
-      ...emptyForm,
-      currency: "PHP",
-      stage_id: stages[0]?.id ?? "",
-    });
+    setForm({ ...emptyForm, currency: "PHP", stage_id: stages[0]?.id ?? "" });
     setShowForm(true);
     setError("");
   }
@@ -193,9 +190,7 @@ function DealsPageInner() {
       amount: Number.isFinite(amount) ? amount : 0,
       currency: form.currency,
       probability: stage?.probability ?? 0,
-      expected_close_date: form.expected_close_date
-        ? `${form.expected_close_date}T00:00:00Z`
-        : null,
+      expected_close_date: form.expected_close_date ? `${form.expected_close_date}T00:00:00Z` : null,
       owner_id: null,
       status: "open",
       lost_reason: null,
@@ -225,30 +220,24 @@ function DealsPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Deals</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            {loading
-              ? "Loading..."
-              : `${pipelineDeals.length} deals in this pipeline`}
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Pipeline</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Deals</h1>
+          <p className="mt-1 text-sm text-[#666]">
+            {loading ? "Loading..." : `${pipelineDeals.length} deals in this pipeline`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
-            className={`${inputClass} w-auto`}
+            className={`${inputClass} h-9 w-auto min-w-[180px]`}
             value={pipelineId}
             onChange={(event) => {
               const nextId = event.target.value;
               setPipelineId(nextId);
-              const nextStages =
-                pipelines.find((pipeline) => pipeline.id === nextId)?.stages ??
-                [];
-              setForm((current) => ({
-                ...current,
-                stage_id: nextStages[0]?.id ?? "",
-              }));
+              const nextStages = pipelines.find((pipeline) => pipeline.id === nextId)?.stages ?? [];
+              setForm((current) => ({ ...current, stage_id: nextStages[0]?.id ?? "" }));
             }}
           >
             {pipelines.map((pipeline) => (
@@ -257,217 +246,200 @@ function DealsPageInner() {
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            onClick={startCreate}
-            className={primaryButtonClass}
-            disabled={!pipelineId}
-          >
+          <button type="button" onClick={startCreate} className={primaryButtonClass} disabled={!pipelineId}>
             New deal
           </button>
         </div>
       </div>
 
-      {error ? (
-        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
-        </p>
-      ) : null}
-
-      {totals.length > 0 ? (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {totals.map(([currency, total]) => (
-            <span
-              key={currency}
-              className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-950"
-            >
-              Open {currency}: {formatMoney(total, currency)}
-            </span>
-          ))}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4] hover:shadow-[0_4px_14px_rgba(0,0,0,0.03)]">
+          <p className="text-[12px] text-[#666]">Open deals</p>
+          <p className="mt-1 text-xl font-semibold tracking-tight text-[#171717]">
+            {pipelineDeals.filter((d) => d.status === "open").length}
+          </p>
         </div>
+        {totals.length > 0 ? (
+          totals.map(([currency, total]) => (
+            <div
+              key={currency}
+              className="rounded-xl border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4] hover:shadow-[0_4px_14px_rgba(0,0,0,0.03)]"
+            >
+              <p className="text-[12px] text-[#666]">Open value ({currency})</p>
+              <p className="mt-1 text-xl font-semibold tracking-tight text-[#171717]">
+                {formatMoney(total, currency)}
+              </p>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-xl border border-[#eaeaea] bg-white px-4 py-3">
+            <p className="text-[12px] text-[#666]">Open value</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-[#171717]">�</p>
+          </div>
+        )}
+        <div className="rounded-xl border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4] hover:shadow-[0_4px_14px_rgba(0,0,0,0.03)]">
+          <p className="text-[12px] text-[#666]">Stages</p>
+          <p className="mt-1 text-xl font-semibold tracking-tight text-[#171717]">{stages.length}</p>
+        </div>
+      </div>
+
+      {error ? (
+        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00]">{error}</p>
       ) : null}
 
       {showForm ? (
-        <form onSubmit={submit} className={`mt-4 ${cardClass} p-4`}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <form onSubmit={submit} className={`${cardClass} p-5`}>
+          <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <label className={labelClass} htmlFor="deal-name">
-                Name
-              </label>
-              <input
-                id="deal-name"
-                className={inputClass}
-                value={form.name}
-                onChange={(event) =>
-                  setForm({ ...form, name: event.target.value })
-                }
-                required
-              />
+              <p className="text-[14px] font-medium text-[#171717]">New deal</p>
+              <p className="mt-1 text-[12px] text-[#666]">Add an opportunity to the pipeline.</p>
+            </div>
+            <button type="button" onClick={() => setShowForm(false)} className="text-[13px] text-[#666] hover:text-[#171717]">
+              Close
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div>
+              <label className={labelClass} htmlFor="deal-name">Name</label>
+              <input id="deal-name" className={inputClass} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required placeholder="e.g. Website redesign" />
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-company">
-                Company
-              </label>
-              <select
-                id="deal-company"
-                className={inputClass}
-                value={form.company_id}
-                onChange={(event) =>
-                  setForm({ ...form, company_id: event.target.value })
-                }
-              >
+              <label className={labelClass} htmlFor="deal-company">Company</label>
+              <select id="deal-company" className={inputClass} value={form.company_id} onChange={(event) => setForm({ ...form, company_id: event.target.value })}>
                 <option value="">No company</option>
                 {companies.map((company) => (
-                  <option key={company.id} value={company.id}>
-                    {company.name}
-                  </option>
+                  <option key={company.id} value={company.id}>{company.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-stage">
-                Stage
-              </label>
-              <select
-                id="deal-stage"
-                className={inputClass}
-                value={form.stage_id}
-                onChange={(event) =>
-                  setForm({ ...form, stage_id: event.target.value })
-                }
-              >
+              <label className={labelClass} htmlFor="deal-stage">Stage</label>
+              <select id="deal-stage" className={inputClass} value={form.stage_id} onChange={(event) => setForm({ ...form, stage_id: event.target.value })}>
                 {stages.map((stage) => (
-                  <option key={stage.id} value={stage.id}>
-                    {stage.name}
-                  </option>
+                  <option key={stage.id} value={stage.id}>{stage.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-amount">
-                Amount
-              </label>
-              <input
-                id="deal-amount"
-                type="number"
-                min="0"
-                step="0.01"
-                className={inputClass}
-                value={form.amount}
-                onChange={(event) =>
-                  setForm({ ...form, amount: event.target.value })
-                }
-              />
+              <label className={labelClass} htmlFor="deal-amount">Amount</label>
+              <input id="deal-amount" type="number" min="0" step="0.01" className={inputClass} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0.00" />
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-currency">
-                Currency
-              </label>
-              <select
-                id="deal-currency"
-                className={inputClass}
-                value={form.currency}
-                onChange={(event) =>
-                  setForm({ ...form, currency: event.target.value })
-                }
-              >
+              <label className={labelClass} htmlFor="deal-currency">Currency</label>
+              <select id="deal-currency" className={inputClass} value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>
                 <option value="PHP">PHP</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-close">
-                Expected close
-              </label>
-              <input
-                id="deal-close"
-                type="date"
-                className={inputClass}
-                value={form.expected_close_date}
-                onChange={(event) =>
-                  setForm({ ...form, expected_close_date: event.target.value })
-                }
-              />
+              <label className={labelClass} htmlFor="deal-close">Expected close</label>
+              <input id="deal-close" type="date" className={inputClass} value={form.expected_close_date} onChange={(event) => setForm({ ...form, expected_close_date: event.target.value })} />
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-5 flex gap-2">
             <button type="submit" disabled={saving} className={primaryButtonClass}>
               {saving ? "Saving..." : "Create deal"}
             </button>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className={secondaryButtonClass}
-            >
+            <button type="button" onClick={() => setShowForm(false)} className={secondaryButtonClass}>
               Cancel
             </button>
           </div>
         </form>
       ) : null}
 
-      <div className="mt-4 flex gap-3 overflow-x-auto pb-4">
-        {stages.map((stage) => {
-          const stageDeals = pipelineDeals.filter(
-            (deal) => deal.stage_id === stage.id,
-          );
-          return (
-            <div
-              key={stage.id}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => onDrop(event, stage)}
-              className={`${cardClass} flex w-64 shrink-0 flex-col p-3`}
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">{stage.name}</p>
-                <span className="text-xs text-zinc-500">
-                  {stageDeals.length}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-zinc-500">{stage.probability}%</p>
-              <div className="mt-3 flex-1 space-y-2">
-                {stageDeals.map((deal) => (
-                  <div
-                    key={deal.id}
-                    draggable
-                    onDragStart={(event) => onDragStart(event, deal)}
-                    onDragEnd={() => setDraggingId(null)}
-                    className={`cursor-grab rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm active:cursor-grabbing dark:border-zinc-800 dark:bg-zinc-900 ${
-                      draggingId === deal.id ? "opacity-50" : ""
-                    }`}
-                  >
-                    <p className="font-medium">{deal.name}</p>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      {deal.company_id
-                        ? companyNames.get(deal.company_id) ?? "Unknown"
-                        : "No company"}
-                    </p>
-                    <p className="mt-2 text-sm font-semibold">
-                      {formatMoney(Number(deal.amount), deal.currency)}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
-                      <span>{deal.probability}%</span>
-                      <button
-                        type="button"
-                        onClick={() => removeDeal(deal)}
-                        className={dangerButtonClass}
-                      >
-                        Delete
-                      </button>
+      <div className="min-h-0 flex-1">
+        <div className="grid auto-cols-fr grid-flow-col gap-3 overflow-x-auto pb-2">
+          {stages.map((stage) => {
+            const stageDeals = pipelineDeals.filter((deal) => deal.stage_id === stage.id);
+            const stageValue = new Map<string, number>();
+            for (const d of stageDeals) {
+              stageValue.set(d.currency, (stageValue.get(d.currency) ?? 0) + Number(d.amount));
+            }
+            const isOver = dragOverStage === stage.id;
+            return (
+              <div
+                key={stage.id}
+                onDragOver={(event) => { event.preventDefault(); setDragOverStage(stage.id); }}
+                onDragLeave={() => setDragOverStage((cur) => (cur === stage.id ? null : cur))}
+                onDrop={(event) => onDrop(event, stage)}
+                className={`flex min-h-[58vh] min-w-[280px] flex-col rounded-xl border bg-[#fcfcfc] transition-colors ${
+                  isOver ? "border-[#171717] bg-[#f7f7f7]" : "border-[#eaeaea]"
+                }`}
+              >
+                <div className="border-b border-[#eaeaea] px-4 py-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <p className="text-[13px] font-semibold text-[#171717]">{stage.name}</p>
+                      <span className="rounded-full bg-[#f0f0f0] px-2 py-0.5 text-[11px] font-medium text-[#666]">
+                        {stageDeals.length}
+                      </span>
                     </div>
+                    <span className="text-[11px] text-[#888]">{stage.probability}%</span>
                   </div>
-                ))}
-                {stageDeals.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-zinc-200 px-3 py-6 text-center text-xs text-zinc-400 dark:border-zinc-800">
-                    Drop deals here
-                  </p>
-                ) : null}
+                  <div className="mt-2 flex min-h-[18px] flex-wrap gap-x-3 gap-y-1">
+                    {Array.from(stageValue.entries()).map(([currency, value]) => (
+                      <span key={currency} className="text-[11px] text-[#666]">
+                        {formatMoney(value, currency)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col gap-2 p-3">
+                  {stageDeals.map((deal) => (
+                    <div
+                      key={deal.id}
+                      draggable
+                      onDragStart={(event) => onDragStart(event, deal)}
+                      onDragEnd={() => { setDraggingId(null); setDragOverStage(null); }}
+                      className={`group cursor-grab rounded-lg border border-[#eaeaea] bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[#cfcfcf] hover:shadow-[0_8px_20px_rgba(0,0,0,0.05)] active:cursor-grabbing ${
+                        draggingId === deal.id ? "opacity-50" : ""
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[13px] font-medium leading-5 text-[#171717]">{deal.name}</p>
+                        <span className="rounded bg-[#fafafa] px-1.5 py-0.5 text-[10px] font-medium text-[#666] ring-1 ring-[#efefef]">
+                          {deal.probability}%
+                        </span>
+                      </div>
+                      <p className="mt-1.5 truncate text-[12px] text-[#666]">
+                        {deal.company_id ? companyNames.get(deal.company_id) ?? "Unknown company" : "No company"}
+                      </p>
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <p className="text-[13px] font-semibold text-[#171717]">
+                          {formatMoney(Number(deal.amount), deal.currency)}
+                        </p>
+                        <p className="text-[11px] text-[#888]">{deal.status}</p>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between border-t border-[#f0f0f0] pt-2.5">
+                        <span className="text-[11px] text-[#888]">
+                          {deal.expected_close_date ? new Date(deal.expected_close_date).toLocaleDateString() : "No close date"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeDeal(deal)}
+                          className={`${dangerButtonClass} opacity-0 transition group-hover:opacity-100`}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  {stageDeals.length === 0 ? (
+                    <div className={`flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-10 text-center text-[12px] transition ${
+                      isOver ? "border-[#999] bg-white text-[#444]" : "border-[#ddd] text-[#888]"
+                    }`}>
+                      Drop deals here
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          );
-        })}
-        {!loading && stages.length === 0 ? (
-          <p className="text-sm text-zinc-500">No pipeline stages found.</p>
-        ) : null}
+            );
+          })}
+          {!loading && stages.length === 0 ? (
+            <div className="rounded-xl border border-[#eaeaea] bg-white p-8 text-sm text-[#666]">No pipeline stages found.</div>
+          ) : null}
+        </div>
       </div>
     </div>
   );

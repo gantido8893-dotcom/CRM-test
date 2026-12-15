@@ -116,22 +116,22 @@ function IntegrationsContent() {
       </div>
 
       {connected ? (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+        <p className="rounded-lg border border-[#d7f0e0] bg-[#f3fbf6] px-3 py-2 text-sm text-[#1a7f45]">
           Connected {providerLabels[connected] ?? connected}. Run a sync to import messages.
         </p>
       ) : null}
       {oauthError ? (
-        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           Connection failed: {oauthError}
         </p>
       ) : null}
       {error ? (
-        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
       {!encryptionReady && !loading ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+        <p className="rounded-lg border border-[#f5e6a3] bg-[#fffbe6] px-3 py-2 text-sm-[#7a5c00]">
           Set EMAIL_TOKEN_KEY on the API to enable mailbox connections.
         </p>
       ) : null}
@@ -160,7 +160,7 @@ function IntegrationsContent() {
           {accounts.map((account) => (
             <div
               key={account.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eaeaea] p-3"
             >
               <div>
                 <p className="font-medium">
@@ -181,7 +181,7 @@ function IntegrationsContent() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  className="text-sm font-medium hover:underline"
+                  className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
                   disabled={busy === account.id}
                   onClick={() => handleSync(account)}
                 >

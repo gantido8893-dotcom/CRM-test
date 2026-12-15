@@ -159,7 +159,7 @@ export default function AutomationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Automations</h1>
         <p className="mt-1 text-sm text-[#666]">
@@ -168,7 +168,7 @@ export default function AutomationsPage() {
       </div>
 
       {error ? (
-        <p className="rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
@@ -272,7 +272,7 @@ export default function AutomationsPage() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 text-xs uppercase text-[#666] dark:border-zinc-800">
+            <thead className="border-b border-[#eaeaea] bg-[#fafafa] text-[11px] uppercase tracking-[0.06em] text-[#888]">
               <tr>
                 <th className="px-2 py-2">Name</th>
                 <th className="px-2 py-2">Trigger</th>
@@ -282,14 +282,14 @@ export default function AutomationsPage() {
             </thead>
             <tbody>
               {rules.map((rule) => (
-                <tr key={rule.id} className="border-b border-zinc-100 dark:border-zinc-900">
+                <tr key={rule.id} className="border-b border-[#f0f0f0]">
                   <td className="px-2 py-2">{rule.name}</td>
                   <td className="px-2 py-2 text-[#666]">{rule.trigger_type}</td>
                   <td className="px-2 py-2 text-[#666]">{rule.enabled ? "Yes" : "No"}</td>
                   <td className="px-2 py-2 text-right">
                     <button
                       type="button"
-                      className="mr-3 text-sm font-medium hover:underline"
+                      className="mr-3 text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
                       onClick={() =>
                         setRuleForm({
                           id: rule.id,
@@ -375,7 +375,7 @@ export default function AutomationsPage() {
 
         <div className="mt-4 space-y-2">
           {templates.map((template) => (
-            <div key={template.id} className="flex items-center justify-between rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+            <div key={template.id} className="flex items-center justify-between rounded-lg border border-[#eaeaea] p-3">
               <div>
                 <p className="font-medium">{template.name}</p>
                 <p className="text-sm text-[#666]">{template.subject}</p>
@@ -383,7 +383,7 @@ export default function AutomationsPage() {
               <div className="flex gap-3">
                 <button
                   type="button"
-                  className="text-sm font-medium hover:underline"
+                  className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
                   onClick={() =>
                     setTemplateForm({
                       id: template.id,
@@ -416,7 +416,7 @@ export default function AutomationsPage() {
         <h2 className="text-lg font-medium">Recent runs</h2>
         <div className="mt-3 space-y-2">
           {runs.map((run) => (
-            <div key={run.id} className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+            <div key={run.id} className="rounded-lg border border-[#eaeaea] p-3 text-sm">
               <div className="flex justify-between">
                 <span className="font-medium">Run #{run.id}</span>
                 <span className="text-[#666]">{run.status}</span>

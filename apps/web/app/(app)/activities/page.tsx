@@ -222,10 +222,11 @@ export default function ActivitiesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Activities</h1>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Work</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Activities</h1>
           <p className="mt-1 text-sm text-[#666]">
             {loading ? "Loading..." : `${visible.length} shown`}
           </p>
@@ -236,13 +237,13 @@ export default function ActivitiesPage() {
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-lg bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="mt-4 rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
           {error}
         </p>
       ) : null}
 
       {showForm ? (
-        <form onSubmit={submit} className={`mt-4 ${cardClass} p-4`}>
+        <form onSubmit={submit} className={`${cardClass} p-5`}>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className={labelClass} htmlFor="activity-type">Type</label>
@@ -341,7 +342,7 @@ export default function ActivitiesPage() {
         </form>
       ) : null}
 
-      <div className="mt-4 flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {(["all", "open", "done"] as const).map((value) => (
           <button
             key={value}
@@ -349,8 +350,8 @@ export default function ActivitiesPage() {
             onClick={() => setFilter(value)}
             className={`rounded-full px-3 py-1 text-xs font-medium ${
               filter === value
-                ? "bg-zinc-900 text-white dark:bg-white dark:text-black"
-                : "border border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-[#888]"
+                ? "bg-[#171717] text-white"
+                : "border border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
             }`}
           >
             {value === "all" ? "All" : value === "open" ? "Open" : "Done"}
@@ -358,9 +359,9 @@ export default function ActivitiesPage() {
         ))}
       </div>
 
-      <div className={`mt-4 overflow-x-auto ${cardClass}`}>
+      <div className={`overflow-hidden ${cardClass}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs uppercase text-[#666] dark:border-zinc-800">
+          <thead className="border-b border-[#eaeaea] bg-[#fafafa] text-[11px] uppercase tracking-[0.06em] text-[#888]">
             <tr>
               <th className="px-4 py-3">Done</th>
               <th className="px-4 py-3">Type</th>
@@ -374,7 +375,7 @@ export default function ActivitiesPage() {
             {visible.map((item) => (
               <tr
                 key={item.id}
-                className="border-b border-zinc-100 last:border-0 dark:border-zinc-900"
+                className="group border-b border-[#f0f0f0] transition-colors last:border-0 hover:bg-[#fafafa]"
               >
                 <td className="px-4 py-3">
                   <input
@@ -404,7 +405,7 @@ export default function ActivitiesPage() {
                     <button
                       type="button"
                       onClick={() => startEdit(item)}
-                      className="text-sm font-medium hover:underline"
+                      className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
                     >
                       Edit
                     </button>

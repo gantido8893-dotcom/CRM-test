@@ -28,7 +28,13 @@ type FormState = {
 
 const emptyForm: FormState = { name: "", domain: "", industry: "", size: "" };
 
-export default function CompaniesPage() { return <Suspense><CompaniesPageInner /></Suspense>; }
+export default function CompaniesPage() {
+  return (
+    <Suspense>
+      <CompaniesPageInner />
+    </Suspense>
+  );
+}
 
 function CompaniesPageInner() {
   const [items, setItems] = useState<Company[]>([]);
@@ -36,7 +42,9 @@ function CompaniesPageInner() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showForm, setShowForm] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("new") === "1");
+  const [showForm, setShowForm] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("new") === "1",
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -140,13 +148,12 @@ function CompaniesPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Companies</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            {loading ? "Loading..." : `${items.length} total`}
-          </p>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Accounts</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Companies</h1>
+          <p className="mt-1 text-sm text-[#666]">{loading ? "Loading..." : `${items.length} companies`}</p>
         </div>
         <button type="button" onClick={startCreate} className={primaryButtonClass}>
           New company
@@ -154,75 +161,73 @@ function CompaniesPageInner() {
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
-        </p>
+        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00]">{error}</p>
       ) : null}
 
       {showForm ? (
-        <form onSubmit={submit} className={`mt-4 ${cardClass} p-4`}>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <form onSubmit={submit} className={`${cardClass} p-5`}>
+          <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <label className={labelClass} htmlFor="company-name">
-                Name
-              </label>
+              <p className="text-[14px] font-medium text-[#171717]">{editingId ? "Edit company" : "New company"}</p>
+              <p className="mt-1 text-[12px] text-[#666]">Keep account details up to date.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowForm(false);
+                setEditingId(null);
+              }}
+              className="text-[13px] text-[#666] transition hover:text-[#171717]"
+            >
+              Close
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="company-name">Name</label>
               <input
                 id="company-name"
                 className={inputClass}
                 value={form.name}
-                onChange={(event) =>
-                  setForm({ ...form, name: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
                 required
+                placeholder="Acme Inc."
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="company-domain">
-                Domain
-              </label>
+              <label className={labelClass} htmlFor="company-domain">Domain</label>
               <input
                 id="company-domain"
                 className={inputClass}
                 value={form.domain}
-                onChange={(event) =>
-                  setForm({ ...form, domain: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, domain: event.target.value })}
+                placeholder="acme.com"
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="company-industry">
-                Industry
-              </label>
+              <label className={labelClass} htmlFor="company-industry">Industry</label>
               <input
                 id="company-industry"
                 className={inputClass}
                 value={form.industry}
-                onChange={(event) =>
-                  setForm({ ...form, industry: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, industry: event.target.value })}
+                placeholder="Software"
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="company-size">
-                Size
-              </label>
+              <label className={labelClass} htmlFor="company-size">Size</label>
               <input
                 id="company-size"
                 className={inputClass}
                 value={form.size}
-                onChange={(event) =>
-                  setForm({ ...form, size: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, size: event.target.value })}
+                placeholder="11-50"
               />
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className={primaryButtonClass}
-            >
-              {saving ? "Saving..." : editingId ? "Save changes" : "Create"}
+          <div className="mt-5 flex gap-2">
+            <button type="submit" disabled={saving} className={primaryButtonClass}>
+              {saving ? "Saving..." : editingId ? "Save changes" : "Create company"}
             </button>
             <button
               type="button"
@@ -238,71 +243,63 @@ function CompaniesPageInner() {
         </form>
       ) : null}
 
-      <div className="mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <input
-          className={`${inputClass} max-w-xs`}
+          className={`${inputClass} max-w-sm`}
           placeholder="Search companies..."
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+        <p className="text-[12px] text-[#888]">{items.length} result{items.length === 1 ? "" : "s"}</p>
       </div>
 
-      <div className={`mt-4 overflow-x-auto ${cardClass}`}>
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500 dark:border-zinc-800">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Domain</th>
-              <th className="px-4 py-3">Industry</th>
-              <th className="px-4 py-3">Size</th>
-              <th className="px-4 py-3">Created</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr
-                key={item.id}
-                className="border-b border-zinc-100 last:border-0 dark:border-zinc-900"
-              >
-                <td className="px-4 py-3 font-medium">{item.name}</td>
-                <td className="px-4 py-3 text-zinc-500">{item.domain ?? "-"}</td>
-                <td className="px-4 py-3 text-zinc-500">
-                  {item.industry ?? "-"}
-                </td>
-                <td className="px-4 py-3 text-zinc-500">{item.size ?? "-"}</td>
-                <td className="px-4 py-3 text-zinc-500">
-                  {formatDate(item.created_at)}
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-end gap-3">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(item)}
-                      className="text-sm font-medium hover:underline"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => remove(item)}
-                      className={dangerButtonClass}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {!loading && items.length === 0 ? (
+      <div className={`overflow-hidden ${cardClass}`}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-[#eaeaea] bg-[#fafafa] text-[11px] uppercase tracking-[0.06em] text-[#888]">
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-zinc-500">
-                  No companies yet.
-                </td>
+                <th className="px-4 py-3 font-medium">Name</th>
+                <th className="px-4 py-3 font-medium">Domain</th>
+                <th className="px-4 py-3 font-medium">Industry</th>
+                <th className="px-4 py-3 font-medium">Size</th>
+                <th className="px-4 py-3 font-medium">Created</th>
+                <th className="px-4 py-3 font-medium" />
               </tr>
-            ) : null}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id} className="group border-b border-[#f0f0f0] transition-colors last:border-0 hover:bg-[#fafafa]">
+                  <td className="px-4 py-3.5 font-medium text-[#171717]">{item.name}</td>
+                  <td className="px-4 py-3.5 text-[#666]">{item.domain ?? "-"}</td>
+                  <td className="px-4 py-3.5 text-[#666]">{item.industry ?? "-"}</td>
+                  <td className="px-4 py-3.5 text-[#666]">{item.size ?? "-"}</td>
+                  <td className="px-4 py-3.5 text-[#666]">{formatDate(item.created_at)}</td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex justify-end gap-3 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(item)}
+                        className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
+                      >
+                        Edit
+                      </button>
+                      <button type="button" onClick={() => remove(item)} className={dangerButtonClass}>
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {!loading && items.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#666]">
+                    No companies yet.
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

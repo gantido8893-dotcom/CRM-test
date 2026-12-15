@@ -168,36 +168,47 @@ export default function AppShell({
     <div className="flex min-h-screen bg-[#fafafa] text-[#171717]">
       <aside
         className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-[#eaeaea] bg-white transition-[width] duration-200 ${
-          collapsed ? "w-[64px]" : "w-[240px]"
+          collapsed ? "w-[72px]" : "w-[240px]"
         }`}
       >
-        <div className="flex h-14 items-center justify-between border-b border-[#eaeaea] px-3">
-          <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-black text-sm font-semibold text-white">
+        <div className={`flex h-14 items-center border-b border-[#eaeaea] ${collapsed ? "justify-center px-2" : "justify-between px-3"}`}>
+          <Link href="/dashboard" className="group flex items-center gap-2 overflow-hidden">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-black text-sm font-semibold text-white transition-transform duration-150 group-hover:scale-[1.03]">
               C
             </div>
             {!collapsed ? (
               <span className="truncate text-sm font-semibold tracking-tight">CRM</span>
             ) : null}
           </Link>
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#666] hover:bg-[#f5f5f5] hover:text-[#171717]"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              {collapsed ? (
-                <path d="m9 18 6-6-6-6" />
-              ) : (
+          {!collapsed ? (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#666] transition hover:bg-[#f5f5f5] hover:text-[#171717]"
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="m15 18-6-6 6-6" />
-              )}
-            </svg>
-          </button>
+              </svg>
+            </button>
+          ) : null}
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              className="mb-2 flex w-full items-center justify-center rounded-md px-2.5 py-2 text-[#666] transition hover:bg-[#f5f5f5] hover:text-[#171717]"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+          ) : null}
           {items.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -206,13 +217,18 @@ export default function AppShell({
                 key={item.href}
                 href={item.href}
                 title={collapsed ? item.label : undefined}
-                className={`flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                aria-label={item.label}
+                className={`group flex items-center rounded-md py-2 text-[13px] font-medium transition-all duration-150 ${
+                  collapsed ? "justify-center px-0" : "gap-3 px-2.5"
+                } ${
                   active
                     ? "bg-[#f5f5f5] text-[#171717]"
-                    : "text-[#666] hover:bg-[#fafafa] hover:text-[#171717]"
-                } ${collapsed ? "justify-center" : ""}`}
+                    : "text-[#666] hover:bg-[#f5f5f5] hover:text-[#171717]"
+                }`}
               >
-                {item.icon}
+                <span className={`transition-transform duration-150 ${active ? "" : "group-hover:translate-x-[1px]"}`}>
+                  {item.icon}
+                </span>
                 {!collapsed ? <span className="truncate">{item.label}</span> : null}
               </Link>
             );
@@ -221,12 +237,12 @@ export default function AppShell({
 
         <div className="border-t border-[#eaeaea] p-2">
           <div
-            className={`flex items-center gap-2 rounded-md px-2 py-2 text-[12px] text-[#666] ${
-              collapsed ? "justify-center" : ""
+            className={`flex items-center rounded-md px-2 py-2 text-[12px] text-[#666] transition hover:bg-[#fafafa] ${
+              collapsed ? "justify-center" : "gap-2"
             }`}
-            title={collapsed ? email : undefined}
+            title={email}
           >
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f0f0f0] text-[10px] font-semibold text-[#444]">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f5f5f5] text-[10px] font-semibold text-[#444] ring-1 ring-[#eaeaea]">
               {initial(name, email)}
             </div>
             {!collapsed ? <span className="truncate">{email}</span> : null}

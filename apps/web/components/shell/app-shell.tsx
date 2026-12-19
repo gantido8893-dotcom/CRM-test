@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { BrandMark, BrandWordmark } from "@/components/brand";
 
 type NavItem = {
   href: string;
@@ -137,7 +138,7 @@ export default function AppShell({
     const match = items.find(
       (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
     );
-    return match?.label ?? "CRM";
+    return match?.label ?? "Folio";
   }, [pathname]);
 
   const newActions = [
@@ -172,13 +173,9 @@ export default function AppShell({
         }`}
       >
         <div className={`flex h-14 items-center border-b border-[#eaeaea] ${collapsed ? "justify-center px-2" : "justify-between px-3"}`}>
-          <Link href="/dashboard" className="group flex items-center gap-2 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-black text-sm font-semibold text-white transition-transform duration-150 group-hover:scale-[1.03]">
-              C
-            </div>
-            {!collapsed ? (
-              <span className="truncate text-sm font-semibold tracking-tight">CRM</span>
-            ) : null}
+          <Link href="/dashboard" className="group flex items-center gap-2.5 overflow-hidden">
+            <BrandMark className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
+            {!collapsed ? <BrandWordmark className="truncate text-sm" /> : null}
           </Link>
           {!collapsed ? (
             <button

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark, BrandWordmark } from "@/components/brand";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -159,16 +160,14 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen bg-[#fafafa] text-[#171717]">
       <div className="flex w-full flex-col items-center justify-center px-4 py-10">
-        <Link href="/" className="mb-8 flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-black text-base font-semibold text-white">
-            C
-          </div>
-          <span className="text-base font-semibold tracking-tight">CRM</span>
+        <Link href="/" className="mb-8 flex items-center gap-2.5">
+          <BrandMark className="h-9 w-9" />
+          <BrandWordmark className="text-base" />
         </Link>
 
         <div className="w-full max-w-[400px] rounded-xl border border-[#eaeaea] bg-white p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
           <h1 className="text-[22px] font-semibold tracking-tight">
-            {mode === "signin" ? "Log in to CRM" : "Create your account"}
+            {mode === "signin" ? "Log in to Folio" : "Create your account"}
           </h1>
           <p className="mt-2 text-[13px] text-[#666]">
             {mode === "signin"
@@ -356,7 +355,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-6 text-[12px] text-[#888]">
-          By continuing, you agree to use this CRM responsibly.
+          By continuing, you agree to use Folio responsibly.
         </p>
       </div>
     </main>

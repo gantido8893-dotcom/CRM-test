@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark, BrandWordmark } from "@/components/brand";
 
 const features = [
   { title: "Contacts & companies", desc: "Keep people and accounts organized in one place." },
@@ -10,11 +11,9 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col bg-[#fafafa] text-[#171717]">
       <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-[#eaeaea] bg-white/90 px-6 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-black text-sm font-semibold text-white">
-            C
-          </div>
-          <span className="text-sm font-semibold tracking-tight">CRM</span>
+        <div className="flex items-center gap-2.5">
+          <BrandMark className="h-8 w-8" />
+          <BrandWordmark className="text-sm" />
         </div>
         <div className="flex items-center gap-3">
           <Link
@@ -35,11 +34,11 @@ export default function Home() {
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-16 sm:py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="mb-4 inline-flex rounded-full border border-[#eaeaea] bg-white px-3 py-1 text-[12px] font-medium text-[#666]">
-            Simple, focused CRM
+            Your workspace for customer relationships
           </p>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-            Manage relationships.
-            <span className="block text-[#666]">Close deals faster.</span>
+            Every relationship.
+            <span className="block text-[#666]">In one clear folio.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-[16px] leading-7 text-[#666]">
             Track companies and people, move deals through a clear pipeline, and keep the next action visible.

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CRM",
-  description: "Focused, simple CRM for contacts, deals, and reporting.",
+  title: "Folio",
+  description: "A focused workspace for contacts, deals, and follow-ups.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

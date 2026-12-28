@@ -70,12 +70,14 @@ function mailUrl(email: string): { label: MessageKey; url: string } {
 export default function LoginPage() {
   const router = useRouter();
   const { t } = usePreferences();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resetSuccess, setResetSuccess] = useState(false);
+  const [authLinkError, setAuthLinkError] = useState(false);
   const [remember, setRemember] = useState(() => {
     if (typeof window === "undefined") return true;
     return window.localStorage.getItem(REMEMBER_KEY) !== "0";
@@ -86,6 +88,19 @@ export default function LoginPage() {
   useEffect(() => {
     window.localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
   }, [remember]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const shouldReset = params.get("reset") === "1";
+    const hasAuthError = params.get("error") === "auth";
+    const startForgot = params.get("forgot") === "1";
+    if (!shouldReset && !hasAuthError && !startForgot) return;
+    queueMicrotask(() => {
+      if (shouldReset) setResetSuccess(true);
+      if (hasAuthError) setAuthLinkError(true);
+      if (startForgot) setMode("reset");
+    });
+  }, []);
 
   const mailAction = useMemo(
     () => (verificationEmail ? mailUrl(verificationEmail) : null),
@@ -115,7 +130,17 @@ export default function LoginPage() {
     setVerificationEmail(null);
     const supabase = createClient();
 
-    if (mode === "signup") {
+    if (mode === "reset") {
+      const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      });
+      if (authError) {
+        setError(authError.message);
+      } else {
+        setVerificationEmail(email);
+        setMessage(t("login.resetSent"));
+      }
+    } else if (mode === "signup") {
       const { error: authError } = await supabase.auth.signUp({
         email,
         password,
@@ -173,10 +198,18 @@ export default function LoginPage() {
 
         <div className="w-full max-w-[400px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-[var(--shadow-md)]">
           <h1 className="text-[22px] font-semibold tracking-tight">
-            {mode === "signin" ? t("login.titleSignIn") : t("login.titleSignUp")}
+            {mode === "reset"
+              ? t("login.resetTitle")
+              : mode === "signin"
+                ? t("login.titleSignIn")
+                : t("login.titleSignUp")}
           </h1>
           <p className="mt-2 text-[13px] text-[var(--muted)]">
-            {mode === "signin" ? t("login.subtitleSignIn") : t("login.subtitleSignUp")}
+            {mode === "reset"
+              ? t("login.resetSubtitle")
+              : mode === "signin"
+                ? t("login.subtitleSignIn")
+                : t("login.subtitleSignUp")}
           </p>
 
           {accounts.length > 0 && mode === "signin" ? (
@@ -212,26 +245,30 @@ export default function LoginPage() {
             </div>
           ) : null}
 
-          <button
-            type="button"
-            onClick={handleGoogle}
-            disabled={loading}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--foreground)] transition hover:border-[var(--border-hover)] hover:bg-[var(--surface-subtle)] disabled:opacity-50"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC5E" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            {t("login.google")}
-          </button>
+          {mode !== "reset" ? (
+            <>
+              <button
+                type="button"
+                onClick={handleGoogle}
+                disabled={loading}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--foreground)] transition hover:border-[var(--border-hover)] hover:bg-[var(--surface-subtle)] disabled:opacity-50"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC5E" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                {t("login.google")}
+              </button>
 
-          <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.08em] text-[var(--placeholder)]">
-            <span className="h-px flex-1 bg-[var(--border)]" />
-            {t("common.or")}
-            <span className="h-px flex-1 bg-[var(--border)]" />
-          </div>
+              <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.08em] text-[var(--placeholder)]">
+                <span className="h-px flex-1 bg-[var(--border)]" />
+                {t("common.or")}
+                <span className="h-px flex-1 bg-[var(--border)]" />
+              </div>
+            </>
+          ) : null}
 
           <form onSubmit={handleEmail} className="space-y-4">
             <div>
@@ -252,28 +289,45 @@ export default function LoginPage() {
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--placeholder)] focus:border-[var(--border-hover)]"
               />
             </div>
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="password" className="block text-[12px] font-medium text-[var(--foreground-secondary)]">
-                  {t("login.password")}
-                </label>
-                {mode === "signin" ? (
-                  <span className="text-[12px] text-[var(--muted)]">{t("login.minChars")}</span>
-                ) : null}
+            {mode !== "reset" ? (
+              <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="password" className="block text-[12px] font-medium text-[var(--foreground-secondary)]">
+                    {t("login.password")}
+                  </label>
+                  {mode === "signin" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("reset");
+                        setError(null);
+                        setMessage(null);
+                        setVerificationEmail(null);
+                        setResetSuccess(false);
+                        setAuthLinkError(false);
+                      }}
+                      className="text-[12px] font-medium text-[var(--foreground)] hover:underline"
+                    >
+                      {t("login.forgot")}
+                    </button>
+                  ) : (
+                    <span className="text-[12px] text-[var(--muted)]">{t("login.minChars")}</span>
+                  )}
+                </div>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder={t("login.passwordPlaceholder")}
+                  className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--placeholder)] focus:border-[var(--border-hover)]"
+                />
               </div>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                minLength={6}
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder={t("login.passwordPlaceholder")}
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] text-[var(--foreground)] outline-none transition placeholder:text-[var(--placeholder)] focus:border-[var(--border-hover)]"
-              />
-            </div>
+            ) : null}
 
             {mode === "signin" ? (
               <label className="flex items-center gap-2 text-[13px] text-[var(--muted)]">
@@ -294,21 +348,23 @@ export default function LoginPage() {
             >
               {loading
                 ? t("login.pleaseWait")
-                : mode === "signin"
-                  ? t("login.continue")
-                  : t("login.createAccount")}
+                : mode === "reset"
+                  ? t("login.resetSend")
+                  : mode === "signin"
+                    ? t("login.continue")
+                    : t("login.createAccount")}
             </button>
           </form>
 
-          {error ? (
+          {(error || authLinkError) ? (
             <div className="mt-4 rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-[13px] text-[var(--danger)]">
-              {error}
+              {error ?? t("login.authError")}
             </div>
           ) : null}
 
-          {message ? (
+          {(message || resetSuccess) ? (
             <div className="mt-4 rounded-md border border-[var(--success-border)] bg-[var(--success-bg)] px-3 py-3 text-[13px] text-[var(--success)]">
-              <p>{message}</p>
+              <p>{message ?? t("login.resetUpdated")}</p>
               {mailAction ? (
                 <a
                   href={mailAction.url}
@@ -326,7 +382,22 @@ export default function LoginPage() {
           ) : null}
 
           <p className="mt-6 text-center text-[13px] text-[var(--muted)]">
-            {mode === "signin" ? (
+            {mode === "reset" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("signin");
+                  setError(null);
+                  setMessage(null);
+                  setVerificationEmail(null);
+                  setResetSuccess(false);
+                  setAuthLinkError(false);
+                }}
+                className="font-medium text-[var(--foreground)] hover:underline"
+              >
+                {t("login.resetBack")}
+              </button>
+            ) : mode === "signin" ? (
               <>
                 {t("login.noAccount")}{" "}
                 <button
@@ -336,6 +407,8 @@ export default function LoginPage() {
                     setError(null);
                     setMessage(null);
                     setVerificationEmail(null);
+                    setResetSuccess(false);
+                    setAuthLinkError(false);
                   }}
                   className="font-medium text-[var(--foreground)] hover:underline"
                 >
@@ -352,6 +425,8 @@ export default function LoginPage() {
                     setError(null);
                     setMessage(null);
                     setVerificationEmail(null);
+                    setResetSuccess(false);
+                    setAuthLinkError(false);
                   }}
                   className="font-medium text-[var(--foreground)] hover:underline"
                 >

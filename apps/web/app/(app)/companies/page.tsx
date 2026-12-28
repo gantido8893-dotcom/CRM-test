@@ -18,6 +18,7 @@ import {
   type CompanyInput,
 } from "@/lib/crm";
 import { formatDate } from "@/lib/format";
+import { usePreferences } from "@/components/preferences";
 
 type FormState = {
   name: string;
@@ -37,6 +38,7 @@ export default function CompaniesPage() {
 }
 
 function CompaniesPageInner() {
+  const { t } = usePreferences();
   const [items, setItems] = useState<Company[]>([]);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -60,11 +62,11 @@ function CompaniesPageInner() {
       setItems(data);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load companies");
+      setError(err instanceof Error ? err.message : t("companies.loadError"));
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, t]);
 
   useEffect(() => {
     let active = true;
@@ -76,7 +78,7 @@ function CompaniesPageInner() {
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load companies");
+        setError(err instanceof Error ? err.message : t("companies.loadError"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -84,7 +86,7 @@ function CompaniesPageInner() {
     return () => {
       active = false;
     };
-  }, [search]);
+  }, [search, t]);
 
   function startCreate() {
     setEditingId(null);
@@ -108,7 +110,7 @@ function CompaniesPageInner() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.name.trim()) {
-      setError("Name is required");
+      setError(t("deals.nameRequired"));
       return;
     }
     const payload: CompanyInput = {
@@ -131,19 +133,19 @@ function CompaniesPageInner() {
       setForm(emptyForm);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save company");
+      setError(err instanceof Error ? err.message : t("companies.saveError"));
     } finally {
       setSaving(false);
     }
   }
 
   async function remove(item: Company) {
-    if (!window.confirm(`Delete ${item.name}?`)) return;
+    if (!window.confirm(t("companies.confirmDelete", { name: item.name }))) return;
     try {
       await deleteCompany(item.id);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete company");
+      setError(err instanceof Error ? err.message : t("companies.deleteError"));
     }
   }
 
@@ -151,25 +153,23 @@ function CompaniesPageInner() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Accounts</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Companies</h1>
-          <p className="mt-1 text-sm text-[#666]">{loading ? "Loading..." : `${items.length} companies`}</p>
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--subtle)]">{t("companies.eyebrow")}</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--foreground)]">{t("companies.title")}</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">{loading ? t("common.loading") : t("companies.count", { count: items.length })}</p>
         </div>
-        <button type="button" onClick={startCreate} className={primaryButtonClass}>
-          New company
-        </button>
+        <button type="button" onClick={startCreate} className={primaryButtonClass}>{t("companies.new")}</button>
       </div>
 
       {error ? (
-        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00]">{error}</p>
+        <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)]">{error}</p>
       ) : null}
 
       {showForm ? (
         <form onSubmit={submit} className={`${cardClass} p-5`}>
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[14px] font-medium text-[#171717]">{editingId ? "Edit company" : "New company"}</p>
-              <p className="mt-1 text-[12px] text-[#666]">Keep account details up to date.</p>
+              <p className="text-[14px] font-medium text-[var(--foreground)]">{editingId ? t("companies.edit") : t("companies.new")}</p>
+              <p className="mt-1 text-[12px] text-[var(--muted)]">{t("companies.formSubtitle")}</p>
             </div>
             <button
               type="button"
@@ -177,14 +177,12 @@ function CompaniesPageInner() {
                 setShowForm(false);
                 setEditingId(null);
               }}
-              className="text-[13px] text-[#666] transition hover:text-[#171717]"
-            >
-              Close
-            </button>
+              className="text-[13px] text-[var(--muted)] transition hover:text-[var(--foreground)]"
+            >{t("common.close")}</button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={labelClass} htmlFor="company-name">Name</label>
+              <label className={labelClass} htmlFor="company-name">{t("common.name")}</label>
               <input
                 id="company-name"
                 className={inputClass}
@@ -195,7 +193,7 @@ function CompaniesPageInner() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="company-domain">Domain</label>
+              <label className={labelClass} htmlFor="company-domain">{t("companies.domain")}</label>
               <input
                 id="company-domain"
                 className={inputClass}
@@ -205,7 +203,7 @@ function CompaniesPageInner() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="company-industry">Industry</label>
+              <label className={labelClass} htmlFor="company-industry">{t("companies.industry")}</label>
               <input
                 id="company-industry"
                 className={inputClass}
@@ -215,7 +213,7 @@ function CompaniesPageInner() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="company-size">Size</label>
+              <label className={labelClass} htmlFor="company-size">{t("companies.size")}</label>
               <input
                 id="company-size"
                 className={inputClass}
@@ -227,7 +225,7 @@ function CompaniesPageInner() {
           </div>
           <div className="mt-5 flex gap-2">
             <button type="submit" disabled={saving} className={primaryButtonClass}>
-              {saving ? "Saving..." : editingId ? "Save changes" : "Create company"}
+              {saving ? t("common.saving") : editingId ? t("common.saveChanges") : t("companies.new")}
             </button>
             <button
               type="button"
@@ -236,9 +234,7 @@ function CompaniesPageInner() {
                 setEditingId(null);
               }}
               className={secondaryButtonClass}
-            >
-              Cancel
-            </button>
+            >{t("common.cancel")}</button>
           </div>
         </form>
       ) : null}
@@ -246,55 +242,49 @@ function CompaniesPageInner() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <input
           className={`${inputClass} max-w-sm`}
-          placeholder="Search companies..."
+          placeholder={t("companies.search")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <p className="text-[12px] text-[#888]">{items.length} result{items.length === 1 ? "" : "s"}</p>
+        <p className="text-[12px] text-[var(--subtle)]">{t("companies.result", { count: items.length })}</p>
       </div>
 
       <div className={`overflow-hidden ${cardClass}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#eaeaea] bg-[#fafafa] text-[11px] uppercase tracking-[0.06em] text-[#888]">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[11px] uppercase tracking-[0.06em] text-[var(--subtle)]">
               <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Domain</th>
-                <th className="px-4 py-3 font-medium">Industry</th>
-                <th className="px-4 py-3 font-medium">Size</th>
-                <th className="px-4 py-3 font-medium">Created</th>
+                <th className="px-4 py-3 font-medium">{t("common.name")}</th>
+                <th className="px-4 py-3 font-medium">{t("companies.domain")}</th>
+                <th className="px-4 py-3 font-medium">{t("companies.industry")}</th>
+                <th className="px-4 py-3 font-medium">{t("companies.size")}</th>
+                <th className="px-4 py-3 font-medium">{t("common.created")}</th>
                 <th className="px-4 py-3 font-medium" />
               </tr>
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id} className="group border-b border-[#f0f0f0] transition-colors last:border-0 hover:bg-[#fafafa]">
-                  <td className="px-4 py-3.5 font-medium text-[#171717]">{item.name}</td>
-                  <td className="px-4 py-3.5 text-[#666]">{item.domain ?? "-"}</td>
-                  <td className="px-4 py-3.5 text-[#666]">{item.industry ?? "-"}</td>
-                  <td className="px-4 py-3.5 text-[#666]">{item.size ?? "-"}</td>
-                  <td className="px-4 py-3.5 text-[#666]">{formatDate(item.created_at)}</td>
+                <tr key={item.id} className="group border-b border-[var(--border-subtle)] transition-colors last:border-0 hover:bg-[var(--surface-subtle)]">
+                  <td className="px-4 py-3.5 font-medium text-[var(--foreground)]">{item.name}</td>
+                  <td className="px-4 py-3.5 text-[var(--muted)]">{item.domain ?? "-"}</td>
+                  <td className="px-4 py-3.5 text-[var(--muted)]">{item.industry ?? "-"}</td>
+                  <td className="px-4 py-3.5 text-[var(--muted)]">{item.size ?? "-"}</td>
+                  <td className="px-4 py-3.5 text-[var(--muted)]">{formatDate(item.created_at)}</td>
                   <td className="px-4 py-3.5">
                     <div className="flex justify-end gap-3 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
-                        className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
-                      >
-                        Edit
-                      </button>
-                      <button type="button" onClick={() => remove(item)} className={dangerButtonClass}>
-                        Delete
-                      </button>
+                        className="text-[13px] font-medium text-[var(--muted)] transition hover:text-[var(--foreground)]"
+                      >{t("common.edit")}</button>
+                      <button type="button" onClick={() => remove(item)} className={dangerButtonClass}>{t("common.delete")}</button>
                     </div>
                   </td>
                 </tr>
               ))}
               {!loading && items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#666]">
-                    No companies yet.
-                  </td>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--muted)]">{t("companies.empty")}</td>
                 </tr>
               ) : null}
             </tbody>

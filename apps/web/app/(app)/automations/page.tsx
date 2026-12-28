@@ -26,6 +26,7 @@ import {
   type EmailTemplateInput,
 } from "@/lib/crm";
 import { formatDate } from "@/lib/format";
+import { usePreferences } from "@/components/preferences";
 
 type TemplateForm = { id: string | null; name: string; subject: string; body: string };
 type RuleForm = {
@@ -52,6 +53,7 @@ const emptyRule: RuleForm = {
 };
 
 export default function AutomationsPage() {
+  const { t } = usePreferences();
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [rules, setRules] = useState<AutomationRule[]>([]);
   const [runs, setRuns] = useState<AutomationRun[]>([]);
@@ -73,7 +75,7 @@ export default function AutomationsPage() {
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load automations");
+        setError(err instanceof Error ? err.message : t("automations.loadError"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -81,7 +83,7 @@ export default function AutomationsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   async function refresh() {
     const [t, r, runsData] = await Promise.all([
@@ -112,7 +114,7 @@ export default function AutomationsPage() {
       setError("");
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save template");
+      setError(err instanceof Error ? err.message : t("automations.saveTemplateError"));
     } finally {
       setSaving(false);
     }
@@ -121,7 +123,7 @@ export default function AutomationsPage() {
   async function saveRule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ruleForm.name.trim()) {
-      setError("Rule name is required");
+      setError(t("automations.ruleNameRequired"));
       return;
     }
     const action: Record<string, unknown> = { type: ruleForm.action_type };
@@ -152,7 +154,7 @@ export default function AutomationsPage() {
       setError("");
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save rule");
+      setError(err instanceof Error ? err.message : t("automations.saveRuleError"));
     } finally {
       setSaving(false);
     }
@@ -161,23 +163,23 @@ export default function AutomationsPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Automations</h1>
-        <p className="mt-1 text-sm text-[#666]">
-          {loading ? "Loading..." : `${rules.length} rules, ${templates.length} templates`}
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">{t("automations.title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {loading ? t("common.loading") : t("automations.count", { count: rules.length, templates: templates.length })}
         </p>
       </div>
 
       {error ? (
-        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)] ">
           {error}
         </p>
       ) : null}
 
       <section className={`${cardClass} p-4`}>
-        <h2 className="text-lg font-medium">Automation rules</h2>
+        <h2 className="text-lg font-medium">{t("automations.rules")}</h2>
         <form onSubmit={saveRule} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label className={labelClass} htmlFor="rule-name">Name</label>
+            <label className={labelClass} htmlFor="rule-name">{t("common.name")}</label>
             <input
               id="rule-name"
               className={inputClass}
@@ -187,36 +189,36 @@ export default function AutomationsPage() {
             />
           </div>
           <div>
-            <label className={labelClass} htmlFor="rule-trigger">Trigger</label>
+            <label className={labelClass} htmlFor="rule-trigger">{t("automations.trigger")}</label>
             <select
               id="rule-trigger"
               className={inputClass}
               value={ruleForm.trigger_type}
               onChange={(e) => setRuleForm({ ...ruleForm, trigger_type: e.target.value })}
             >
-              <option value="insert.deals">Deal created</option>
-              <option value="update.deals">Deal updated</option>
-              <option value="insert.activities">Activity created</option>
-              <option value="update.activities">Activity updated</option>
-              <option value="insert.companies">Company created</option>
-              <option value="insert.contacts">Contact created</option>
+              <option value="insert.deals">{t("automations.dealCreated")}</option>
+              <option value="update.deals">{t("automations.dealUpdated")}</option>
+              <option value="insert.activities">{t("automations.activityCreated")}</option>
+              <option value="update.activities">{t("automations.activityUpdated")}</option>
+              <option value="insert.companies">{t("automations.companyCreated")}</option>
+              <option value="insert.contacts">{t("automations.contactCreated")}</option>
             </select>
           </div>
           <div>
-            <label className={labelClass} htmlFor="rule-action">Action</label>
+            <label className={labelClass} htmlFor="rule-action">{t("automations.action")}</label>
             <select
               id="rule-action"
               className={inputClass}
               value={ruleForm.action_type}
               onChange={(e) => setRuleForm({ ...ruleForm, action_type: e.target.value })}
             >
-              <option value="send_email">Send email</option>
-              <option value="create_activity">Create task</option>
+              <option value="send_email">{t("automations.sendEmail")}</option>
+              <option value="create_activity">{t("automations.createTask")}</option>
             </select>
           </div>
           {ruleForm.action_type === "send_email" ? (
             <div>
-              <label className={labelClass} htmlFor="rule-to">To</label>
+              <label className={labelClass} htmlFor="rule-to">{t("automations.to")}</label>
               <input
                 id="rule-to"
                 className={inputClass}
@@ -227,7 +229,7 @@ export default function AutomationsPage() {
             </div>
           ) : null}
           <div>
-            <label className={labelClass} htmlFor="rule-subject">Subject</label>
+            <label className={labelClass} htmlFor="rule-subject">{t("common.subject")}</label>
             <input
               id="rule-subject"
               className={inputClass}
@@ -237,7 +239,7 @@ export default function AutomationsPage() {
           </div>
           {ruleForm.action_type === "send_email" ? (
             <div className="sm:col-span-2">
-              <label className={labelClass} htmlFor="rule-body">Body</label>
+              <label className={labelClass} htmlFor="rule-body">{t("common.body")}</label>
               <textarea
                 id="rule-body"
                 className={`${inputClass} min-h-20`}
@@ -252,44 +254,40 @@ export default function AutomationsPage() {
                 type="checkbox"
                 checked={ruleForm.enabled}
                 onChange={(e) => setRuleForm({ ...ruleForm, enabled: e.target.checked })}
-              />
-              Enabled
-            </label>
+              />{t("automations.enabled")}</label>
             <button type="submit" disabled={saving} className={primaryButtonClass}>
-              {saving ? "Saving..." : ruleForm.id ? "Save" : "Add rule"}
+              {saving ? t("common.saving") : ruleForm.id ? t("common.save") : t("automations.addRule")}
             </button>
             {ruleForm.id ? (
               <button
                 type="button"
                 onClick={() => setRuleForm(emptyRule)}
                 className={secondaryButtonClass}
-              >
-                Cancel
-              </button>
+              >{t("common.cancel")}</button>
             ) : null}
           </div>
         </form>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#eaeaea] bg-[#fafafa] text-[11px] uppercase tracking-[0.06em] text-[#888]">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[11px] uppercase tracking-[0.06em] text-[var(--subtle)]">
               <tr>
-                <th className="px-2 py-2">Name</th>
-                <th className="px-2 py-2">Trigger</th>
-                <th className="px-2 py-2">Enabled</th>
+                <th className="px-2 py-2">{t("common.name")}</th>
+                <th className="px-2 py-2">{t("automations.trigger")}</th>
+                <th className="px-2 py-2">{t("automations.enabled")}</th>
                 <th className="px-2 py-2" />
               </tr>
             </thead>
             <tbody>
               {rules.map((rule) => (
-                <tr key={rule.id} className="border-b border-[#f0f0f0]">
+                <tr key={rule.id} className="border-b border-[var(--border-subtle)]">
                   <td className="px-2 py-2">{rule.name}</td>
-                  <td className="px-2 py-2 text-[#666]">{rule.trigger_type}</td>
-                  <td className="px-2 py-2 text-[#666]">{rule.enabled ? "Yes" : "No"}</td>
+                  <td className="px-2 py-2 text-[var(--muted)]">{rule.trigger_type}</td>
+                  <td className="px-2 py-2 text-[var(--muted)]">{rule.enabled ? t("common.yes") : t("common.no")}</td>
                   <td className="px-2 py-2 text-right">
                     <button
                       type="button"
-                      className="mr-3 text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
+                      className="mr-3 text-[13px] font-medium text-[var(--muted)] transition hover:text-[var(--foreground)]"
                       onClick={() =>
                         setRuleForm({
                           id: rule.id,
@@ -302,9 +300,7 @@ export default function AutomationsPage() {
                           action_body: "",
                         })
                       }
-                    >
-                      Edit
-                    </button>
+                    >{t("common.edit")}</button>
                     <button
                       type="button"
                       className={dangerButtonClass}
@@ -312,15 +308,13 @@ export default function AutomationsPage() {
                         await deleteAutomationRule(rule.id);
                         await refresh();
                       }}
-                    >
-                      Delete
-                    </button>
+                    >{t("common.delete")}</button>
                   </td>
                 </tr>
               ))}
               {!loading && rules.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-2 py-6 text-center text-[#666]">No rules yet.</td>
+                  <td colSpan={4} className="px-2 py-6 text-center text-[var(--muted)]">{t("automations.noRules")}</td>
                 </tr>
               ) : null}
             </tbody>
@@ -329,10 +323,10 @@ export default function AutomationsPage() {
       </section>
 
       <section className={`${cardClass} p-4`}>
-        <h2 className="text-lg font-medium">Email templates</h2>
+        <h2 className="text-lg font-medium">{t("automations.templates")}</h2>
         <form onSubmit={saveTemplate} className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <label className={labelClass} htmlFor="template-name">Name</label>
+            <label className={labelClass} htmlFor="template-name">{t("common.name")}</label>
             <input
               id="template-name"
               className={inputClass}
@@ -342,7 +336,7 @@ export default function AutomationsPage() {
             />
           </div>
           <div>
-            <label className={labelClass} htmlFor="template-subject">Subject</label>
+            <label className={labelClass} htmlFor="template-subject">{t("common.subject")}</label>
             <input
               id="template-subject"
               className={inputClass}
@@ -352,7 +346,7 @@ export default function AutomationsPage() {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelClass} htmlFor="template-body">Body</label>
+            <label className={labelClass} htmlFor="template-body">{t("common.body")}</label>
             <textarea
               id="template-body"
               className={`${inputClass} min-h-24`}
@@ -363,27 +357,25 @@ export default function AutomationsPage() {
           </div>
           <div className="flex gap-2 sm:col-span-2">
             <button type="submit" disabled={saving} className={primaryButtonClass}>
-              {templateForm.id ? "Save" : "Add template"}
+              {templateForm.id ? t("common.save") : t("automations.addTemplate")}
             </button>
             {templateForm.id ? (
-              <button type="button" onClick={() => setTemplateForm(emptyTemplate)} className={secondaryButtonClass}>
-                Cancel
-              </button>
+              <button type="button" onClick={() => setTemplateForm(emptyTemplate)} className={secondaryButtonClass}>{t("common.cancel")}</button>
             ) : null}
           </div>
         </form>
 
         <div className="mt-4 space-y-2">
           {templates.map((template) => (
-            <div key={template.id} className="flex items-center justify-between rounded-lg border border-[#eaeaea] p-3">
+            <div key={template.id} className="flex items-center justify-between rounded-lg border border-[var(--border)] p-3">
               <div>
                 <p className="font-medium">{template.name}</p>
-                <p className="text-sm text-[#666]">{template.subject}</p>
+                <p className="text-sm text-[var(--muted)]">{template.subject}</p>
               </div>
               <div className="flex gap-3">
                 <button
                   type="button"
-                  className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
+                  className="text-[13px] font-medium text-[var(--muted)] transition hover:text-[var(--foreground)]"
                   onClick={() =>
                     setTemplateForm({
                       id: template.id,
@@ -392,9 +384,7 @@ export default function AutomationsPage() {
                       body: template.body,
                     })
                   }
-                >
-                  Edit
-                </button>
+                >{t("common.edit")}</button>
                 <button
                   type="button"
                   className={dangerButtonClass}
@@ -402,29 +392,27 @@ export default function AutomationsPage() {
                     await deleteEmailTemplate(template.id);
                     await refresh();
                   }}
-                >
-                  Delete
-                </button>
+                >{t("common.delete")}</button>
               </div>
             </div>
           ))}
-          {!loading && templates.length === 0 ? <p className="text-sm text-[#666]">No templates yet.</p> : null}
+          {!loading && templates.length === 0 ? <p className="text-sm text-[var(--muted)]">{t("automations.noTemplates")}</p> : null}
         </div>
       </section>
 
       <section className={`${cardClass} p-4`}>
-        <h2 className="text-lg font-medium">Recent runs</h2>
+        <h2 className="text-lg font-medium">{t("automations.recentRuns")}</h2>
         <div className="mt-3 space-y-2">
           {runs.map((run) => (
-            <div key={run.id} className="rounded-lg border border-[#eaeaea] p-3 text-sm">
+            <div key={run.id} className="rounded-lg border border-[var(--border)] p-3 text-sm">
               <div className="flex justify-between">
-                <span className="font-medium">Run #{run.id}</span>
-                <span className="text-[#666]">{run.status}</span>
+                <span className="font-medium">{t("automations.runNumber", { id: run.id })}</span>
+                <span className="text-[var(--muted)]">{run.status}</span>
               </div>
-              <p className="mt-1 text-xs text-[#666]">{formatDate(run.created_at)}</p>
+              <p className="mt-1 text-xs text-[var(--muted)]">{formatDate(run.created_at)}</p>
             </div>
           ))}
-          {!loading && runs.length === 0 ? <p className="text-sm text-[#666]">No automation runs yet.</p> : null}
+          {!loading && runs.length === 0 ? <p className="text-sm text-[var(--muted)]">{t("automations.noRuns")}</p> : null}
         </div>
       </section>
     </div>

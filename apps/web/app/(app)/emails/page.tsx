@@ -20,8 +20,10 @@ import {
   type EmailThread,
   type EmailThreadDetail,
 } from "@/lib/crm";
+import { usePreferences } from "@/components/preferences";
 
 export default function EmailsPage() {
+  const { t } = usePreferences();
   const [threads, setThreads] = useState<EmailThread[]>([]);
   const [selected, setSelected] = useState<EmailThreadDetail | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -49,7 +51,7 @@ export default function EmailsPage() {
         setDeals(dealData);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Failed to load emails");
+        if (active) setError(err instanceof Error ? err.message : t("emails.loadError"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -57,7 +59,7 @@ export default function EmailsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   async function openThread(thread: EmailThread) {
     try {
@@ -70,7 +72,7 @@ export default function EmailsPage() {
       });
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load thread");
+      setError(err instanceof Error ? err.message : t("emails.threadError"));
     }
   }
 
@@ -87,7 +89,7 @@ export default function EmailsPage() {
       await refreshThreads();
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to link thread");
+      setError(err instanceof Error ? err.message : t("emails.linkError"));
     } finally {
       setSaving(false);
     }
@@ -96,15 +98,15 @@ export default function EmailsPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div>
-        <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Inbox</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Emails</h1>
-        <p className="mt-1 text-sm text-[#666]">
-          {loading ? "Loading..." : `${threads.length} synced threads`}
+        <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--subtle)]">{t("emails.eyebrow")}</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--foreground)]">{t("emails.title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {loading ? t("common.loading") : t("emails.count", { count: threads.length })}
         </p>
       </div>
 
       {error ? (
-        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)] ">
           {error}
         </p>
       ) : null}
@@ -121,23 +123,23 @@ export default function EmailsPage() {
                   onClick={() => openThread(thread)}
                   className={`w-full rounded-lg px-3 py-3 text-left text-sm transition ${
                     active
-                      ? "bg-[#171717] text-white shadow-sm"
-                      : "hover:bg-[#fafafa]"
+                      ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm"
+                      : "hover:bg-[var(--surface-subtle)]"
                   }`}
                 >
                   <p className="truncate font-medium">
-                    {thread.subject ?? "(no subject)"}
+                    {thread.subject ?? t("emails.noSubject")}
                   </p>
-                  <p className={`truncate text-xs ${active ? "opacity-80" : "text-[#666]"}`}>
-                    {thread.contact_name ?? thread.company_name ?? "Unlinked"} ·{" "}
-                    {thread.message_count} msg
+                  <p className={`truncate text-xs ${active ? "opacity-80" : "text-[var(--muted)]"}`}>
+                    {thread.contact_name ?? thread.company_name ?? t("emails.unlinked")}{t("emails.via")}
+                    {t("emails.msg", { count: thread.message_count })}
                   </p>
                 </button>
               );
             })}
             {!loading && threads.length === 0 ? (
-              <p className="px-2 py-4 text-sm text-[#666]">
-                No threads yet. Connect a mailbox and run a sync on the Integrations page.
+              <p className="px-2 py-4 text-sm text-[var(--muted)]">
+                {t("emails.empty")}
               </p>
             ) : null}
           </div>
@@ -145,17 +147,16 @@ export default function EmailsPage() {
 
         <section className={`${cardClass} min-w-0 p-5`}>
           {!selected ? (
-            <p className="text-sm text-[#666]">Select a thread to view messages.</p>
+            <p className="text-sm text-[var(--muted)]">{t("emails.selectThread")}</p>
           ) : (
             <div className="space-y-4">
               <div>
                 <h2 className="text-lg font-medium">
-                  {selected.thread.subject ?? "(no subject)"}
+                  {selected.thread.subject ?? t("emails.noSubject")}
                 </h2>
-                <p className="text-xs text-[#666]">
-                  {selected.messages.length} messages · linked to{" "}
-                  {selected.thread.contact_name ?? "no contact"}
-                  {selected.thread.linked_manually ? " (manual)" : ""}
+                <p className="text-xs text-[var(--muted)]">
+                  {t("emails.messagesVia", { count: selected.messages.length, name: selected.thread.contact_name ?? t("emails.noContact") })}
+                  {selected.thread.linked_manually ? t("emails.manual") : ""}
                 </p>
               </div>
 
@@ -163,34 +164,34 @@ export default function EmailsPage() {
                 {selected.messages.map((message) => (
                   <article
                     key={message.id}
-                    className="rounded-lg border border-[#eaeaea] p-3 text-sm"
+                    className="rounded-lg border border-[var(--border)] p-3 text-sm"
                   >
-                    <header className="flex flex-wrap justify-between gap-2 text-xs text-[#666]">
+                    <header className="flex flex-wrap justify-between gap-2 text-xs text-[var(--muted)]">
                       <span>
-                        {message.direction === "outbound" ? "You" : message.from_name || message.from_email}
+                        {message.direction === "outbound" ? t("emails.you") : message.from_name || message.from_email}
                         {message.from_email ? ` <${message.from_email}>` : ""}
                       </span>
                       <span>{message.sent_at ? new Date(message.sent_at).toLocaleString() : ""}</span>
                     </header>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-[#444]">
-                      {message.body_text ?? message.snippet ?? "(no content)"}
+                    <p className="mt-2 whitespace-pre-wrap break-words text-[var(--foreground-secondary)]">
+                      {message.body_text ?? message.snippet ?? t("emails.noContent")}
                     </p>
                   </article>
                 ))}
               </div>
 
-              <div className="rounded-lg border border-[#eaeaea] p-3">
-                <p className="mb-2 text-sm font-medium">Link this thread</p>
+              <div className="rounded-lg border border-[var(--border)] p-3">
+                <p className="mb-2 text-sm font-medium">{t("emails.linkThread")}</p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className={labelClass} htmlFor="link-contact">Contact</label>
+                    <label className={labelClass} htmlFor="link-contact">{t("common.contact")}</label>
                     <select
                       id="link-contact"
                       className={inputClass}
                       value={link.contact_id}
                       onChange={(e) => setLink({ ...link, contact_id: e.target.value })}
                     >
-                      <option value="">None</option>
+                      <option value="">{t("common.none")}</option>
                       {contacts.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.first_name} {c.last_name}
@@ -199,28 +200,28 @@ export default function EmailsPage() {
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass} htmlFor="link-company">Company</label>
+                    <label className={labelClass} htmlFor="link-company">{t("common.company")}</label>
                     <select
                       id="link-company"
                       className={inputClass}
                       value={link.company_id}
                       onChange={(e) => setLink({ ...link, company_id: e.target.value })}
                     >
-                      <option value="">None</option>
+                      <option value="">{t("common.none")}</option>
                       {companies.map((c) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass} htmlFor="link-deal">Deal</label>
+                    <label className={labelClass} htmlFor="link-deal">{t("common.deal")}</label>
                     <select
                       id="link-deal"
                       className={inputClass}
                       value={link.deal_id}
                       onChange={(e) => setLink({ ...link, deal_id: e.target.value })}
                     >
-                      <option value="">None</option>
+                      <option value="">{t("common.none")}</option>
                       {deals.map((d) => (
                         <option key={d.id} value={d.id}>{d.name}</option>
                       ))}
@@ -234,7 +235,7 @@ export default function EmailsPage() {
                     disabled={saving}
                     onClick={saveLink}
                   >
-                    {saving ? "Saving..." : "Save link"}
+                    {saving ? t("common.saving") : t("emails.saveLink")}
                   </button>
                 </div>
               </div>

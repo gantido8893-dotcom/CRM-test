@@ -16,6 +16,7 @@ import {
   type EmailAccountsResponse,
 } from "@/lib/crm";
 import { formatDate } from "@/lib/format";
+import { usePreferences } from "@/components/preferences";
 
 const providerLabels: Record<string, string> = {
   gmail: "Gmail",
@@ -23,6 +24,7 @@ const providerLabels: Record<string, string> = {
 };
 
 function IntegrationsContent() {
+  const { t } = usePreferences();
   const params = useSearchParams();
   const [state, setState] = useState<EmailAccountsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,11 +37,11 @@ function IntegrationsContent() {
       setState(res);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load integrations");
+      setError(err instanceof Error ? err.message : t("integrations.loadError"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +54,7 @@ function IntegrationsContent() {
       })
       .catch((err) => {
         if (active) {
-          setError(err instanceof Error ? err.message : "Failed to load integrations");
+          setError(err instanceof Error ? err.message : t("integrations.loadError"));
         }
       })
       .finally(() => {
@@ -61,7 +63,7 @@ function IntegrationsContent() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   const connected = params.get("connected");
   const oauthError = params.get("error");
@@ -73,7 +75,7 @@ function IntegrationsContent() {
       const authUrl = await startEmailOAuth(provider);
       window.location.assign(authUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to start OAuth");
+      setError(err instanceof Error ? err.message : t("integrations.oauthError"));
       setBusy("");
     }
   }
@@ -84,7 +86,7 @@ function IntegrationsContent() {
       await disconnectEmailAccount(account.id);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to disconnect");
+      setError(err instanceof Error ? err.message : t("integrations.disconnectError"));
     } finally {
       setBusy("");
     }
@@ -96,7 +98,7 @@ function IntegrationsContent() {
       await syncEmailAccount(account.id);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sync");
+      setError(err instanceof Error ? err.message : t("integrations.syncError"));
     } finally {
       setBusy("");
     }
@@ -109,35 +111,35 @@ function IntegrationsContent() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">Email integrations</h1>
-        <p className="mt-1 text-sm text-[#666]">
-          Connect a mailbox to sync messages into your CRM timelines.
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">{t("integrations.title")}</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {t("integrations.subtitle")}
         </p>
       </div>
 
       {connected ? (
-        <p className="rounded-lg border border-[#d7f0e0] bg-[#f3fbf6] px-3 py-2 text-sm text-[#1a7f45]">
-          Connected {providerLabels[connected] ?? connected}. Run a sync to import messages.
+        <p className="rounded-lg border border-[var(--success-border-strong)] bg-[var(--success-bg-strong)] px-3 py-2 text-sm text-[var(--success)]">
+          {t("integrations.connected", { provider: providerLabels[connected] ?? connected })}
         </p>
       ) : null}
       {oauthError ? (
-        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
-          Connection failed: {oauthError}
+        <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)] ">
+          {t("integrations.failed", { error: oauthError })}
         </p>
       ) : null}
       {error ? (
-        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)] ">
           {error}
         </p>
       ) : null}
       {!encryptionReady && !loading ? (
-        <p className="rounded-lg border border-[#f5e6a3] bg-[#fffbe6] px-3 py-2 text-sm-[#7a5c00]">
-          Set EMAIL_TOKEN_KEY on the API to enable mailbox connections.
+        <p className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-text)]">
+          {t("integrations.keyMissing")}
         </p>
       ) : null}
 
       <section className={`${cardClass} p-4`}>
-        <h2 className="text-lg font-medium">Connect a mailbox</h2>
+        <h2 className="text-lg font-medium">{t("integrations.connectBox")}</h2>
         <div className="mt-3 flex flex-wrap gap-3">
           {(["gmail", "microsoft"] as const).map((provider) => (
             <button
@@ -147,74 +149,72 @@ function IntegrationsContent() {
               disabled={!providers[provider] || !encryptionReady || busy === provider}
               onClick={() => connect(provider)}
             >
-              {busy === provider ? "Connecting..." : `Connect ${providerLabels[provider]}`}
-              {!providers[provider] ? " (not configured)" : ""}
+              {busy === provider ? t("integrations.connecting") : t("integrations.connect", { provider: providerLabels[provider] })}
+              {!providers[provider] ? t("integrations.notConfigured") : ""}
             </button>
           ))}
         </div>
       </section>
 
       <section className={`${cardClass} p-4`}>
-        <h2 className="text-lg font-medium">Connected accounts</h2>
+        <h2 className="text-lg font-medium">{t("integrations.connectedAccounts")}</h2>
         <div className="mt-3 space-y-2">
           {accounts.map((account) => (
             <div
               key={account.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eaeaea] p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-3"
             >
               <div>
                 <p className="font-medium">
                   {account.email}{" "}
-                  <span className="text-xs font-normal text-[#666]">
-                    · {providerLabels[account.provider] ?? account.provider}
+                  <span className="text-xs font-normal text-[var(--muted)]">
+                    {t("integrations.via")} {providerLabels[account.provider] ?? account.provider}
                   </span>
                 </p>
-                <p className="text-xs text-[#666]">
-                  {account.status === "error" ? "Error: " : "Last synced: "}
+                <p className="text-xs text-[var(--muted)]">
+                  {account.status === "error" ? t("integrations.errorPrefix") : t("integrations.lastSynced")}
                   {account.status === "error"
-                    ? account.last_error ?? "unknown"
+                    ? account.last_error ?? t("integrations.unknown")
                     : account.last_synced_at
                       ? formatDate(account.last_synced_at)
-                      : "never"}
+                      : t("integrations.never")}
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
+                  className="text-[13px] font-medium text-[var(--muted)] transition hover:text-[var(--foreground)]"
                   disabled={busy === account.id}
                   onClick={() => handleSync(account)}
                 >
-                  {busy === account.id ? "Syncing..." : "Sync now"}
+                  {busy === account.id ? t("integrations.syncing") : t("integrations.syncNow")}
                 </button>
                 <button
                   type="button"
                   className={dangerButtonClass}
                   disabled={busy === account.id}
                   onClick={() => handleDisconnect(account)}
-                >
-                  Disconnect
-                </button>
+                >{t("integrations.disconnect")}</button>
               </div>
             </div>
           ))}
           {!loading && accounts.length === 0 ? (
-            <p className="text-sm text-[#666]">No mailboxes connected yet.</p>
+            <p className="text-sm text-[var(--muted)]">{t("integrations.noMailboxes")}</p>
           ) : null}
         </div>
       </section>
 
-      <p className="text-xs text-[#666]">
-        Messages are fetched read-only and matched to contacts by email address. OAuth
-        tokens are encrypted at rest with AES-256-GCM.
+      <p className="text-xs text-[var(--muted)]">
+        {t("integrations.note")}
       </p>
     </div>
   );
 }
 
 export default function IntegrationsPage() {
+  const { t } = usePreferences();
   return (
-    <Suspense fallback={<p className="text-sm text-[#666]">Loading...</p>}>
+    <Suspense fallback={<p className="text-sm text-[var(--muted)]">{t("common.loading")}</p>}>
       <IntegrationsContent />
     </Suspense>
   );

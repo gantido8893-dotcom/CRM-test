@@ -24,6 +24,7 @@ import {
   type Deal,
 } from "@/lib/crm";
 import { formatDate } from "@/lib/format";
+import { usePreferences } from "@/components/preferences";
 
 type FormState = {
   type: string;
@@ -59,6 +60,7 @@ function toISOOrNull(value: string): string | null {
 }
 
 export default function ActivitiesPage() {
+  const { t } = usePreferences();
   const [items, setItems] = useState<Activity[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -84,7 +86,7 @@ export default function ActivitiesPage() {
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load activities");
+        setError(err instanceof Error ? err.message : t("activities.loadError"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -92,7 +94,7 @@ export default function ActivitiesPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   const relatedOptions = useMemo(() => {
     if (form.related_type === "company") {
@@ -142,7 +144,7 @@ export default function ActivitiesPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.subject.trim()) {
-      setError("Subject is required");
+      setError(t("activities.subjectRequired"));
       return;
     }
     const current = items.find((item) => item.id === editingId);
@@ -170,7 +172,7 @@ export default function ActivitiesPage() {
       setForm(emptyForm);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save activity");
+      setError(err instanceof Error ? err.message : t("activities.saveError"));
     } finally {
       setSaving(false);
     }
@@ -192,31 +194,31 @@ export default function ActivitiesPage() {
       setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update activity");
+      setError(err instanceof Error ? err.message : t("activities.updateError"));
     }
   }
 
   async function remove(item: Activity) {
-    if (!window.confirm(`Delete "${item.subject}"?`)) return;
+    if (!window.confirm(t("activities.confirmDelete", { subject: item.subject }))) return;
     try {
       await deleteActivity(item.id);
       setItems((prev) => prev.filter((i) => i.id !== item.id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete activity");
+      setError(err instanceof Error ? err.message : t("activities.deleteError"));
     }
   }
 
   function relatedLabel(item: Activity): string {
     if (!item.related_type || !item.related_id) return "-";
     if (item.related_type === "company") {
-      return companies.find((c) => c.id === item.related_id)?.name ?? "Company";
+      return companies.find((c) => c.id === item.related_id)?.name ?? t("common.company");
     }
     if (item.related_type === "contact") {
       const c = contacts.find((c) => c.id === item.related_id);
-      return c ? `${c.first_name} ${c.last_name}`.trim() : "Contact";
+      return c ? `${c.first_name} ${c.last_name}`.trim() : t("common.contact");
     }
     if (item.related_type === "deal") {
-      return deals.find((d) => d.id === item.related_id)?.name ?? "Deal";
+      return deals.find((d) => d.id === item.related_id)?.name ?? t("common.deal");
     }
     return `${item.related_type}:${item.related_id.slice(0, 8)}`;
   }
@@ -225,19 +227,17 @@ export default function ActivitiesPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Work</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Activities</h1>
-          <p className="mt-1 text-sm text-[#666]">
-            {loading ? "Loading..." : `${visible.length} shown`}
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--subtle)]">{t("activities.eyebrow")}</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--foreground)]">{t("activities.title")}</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {loading ? t("common.loading") : t("activities.count", { count: visible.length })}
           </p>
         </div>
-        <button type="button" onClick={startCreate} className={primaryButtonClass}>
-          New activity
-        </button>
+        <button type="button" onClick={startCreate} className={primaryButtonClass}>{t("activities.new")}</button>
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00] ">
+        <p className="mt-4 rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)] ">
           {error}
         </p>
       ) : null}
@@ -246,22 +246,22 @@ export default function ActivitiesPage() {
         <form onSubmit={submit} className={`${cardClass} p-5`}>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className={labelClass} htmlFor="activity-type">Type</label>
+              <label className={labelClass} htmlFor="activity-type">{t("activities.type")}</label>
               <select
                 id="activity-type"
                 className={inputClass}
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
               >
-                <option value="task">Task</option>
-                <option value="call">Call</option>
-                <option value="meeting">Meeting</option>
-                <option value="note">Note</option>
-                <option value="email">Email</option>
+                <option value="task">{t("activities.task")}</option>
+                <option value="call">{t("activities.call")}</option>
+                <option value="meeting">{t("activities.meeting")}</option>
+                <option value="note">{t("activities.note")}</option>
+                <option value="email">{t("activities.email")}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="activity-subject">Subject</label>
+              <label className={labelClass} htmlFor="activity-subject">{t("common.subject")}</label>
               <input
                 id="activity-subject"
                 className={inputClass}
@@ -271,7 +271,7 @@ export default function ActivitiesPage() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="activity-due">Due at</label>
+              <label className={labelClass} htmlFor="activity-due">{t("activities.dueAt")}</label>
               <input
                 id="activity-due"
                 type="datetime-local"
@@ -281,7 +281,7 @@ export default function ActivitiesPage() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="activity-related-type">Related to</label>
+              <label className={labelClass} htmlFor="activity-related-type">{t("activities.relatedTo")}</label>
               <select
                 id="activity-related-type"
                 className={inputClass}
@@ -290,22 +290,22 @@ export default function ActivitiesPage() {
                   setForm({ ...form, related_type: e.target.value, related_id: "" })
                 }
               >
-                <option value="">None</option>
-                <option value="company">Company</option>
-                <option value="contact">Contact</option>
-                <option value="deal">Deal</option>
+                <option value="">{t("common.none")}</option>
+                <option value="company">{t("common.company")}</option>
+                <option value="contact">{t("common.contact")}</option>
+                <option value="deal">{t("common.deal")}</option>
               </select>
             </div>
             {form.related_type ? (
               <div>
-                <label className={labelClass} htmlFor="activity-related-id">Record</label>
+                <label className={labelClass} htmlFor="activity-related-id">{t("activities.record")}</label>
                 <select
                   id="activity-related-id"
                   className={inputClass}
                   value={form.related_id}
                   onChange={(e) => setForm({ ...form, related_id: e.target.value })}
                 >
-                  <option value="">Select...</option>
+                  <option value="">{t("activities.select")}</option>
                   {relatedOptions.map((opt) => (
                     <option key={opt.id} value={opt.id}>
                       {opt.label}
@@ -315,7 +315,7 @@ export default function ActivitiesPage() {
               </div>
             ) : null}
             <div className="sm:col-span-2">
-              <label className={labelClass} htmlFor="activity-body">Notes</label>
+              <label className={labelClass} htmlFor="activity-body">{t("activities.notes")}</label>
               <textarea
                 id="activity-body"
                 className={`${inputClass} min-h-24`}
@@ -326,7 +326,7 @@ export default function ActivitiesPage() {
           </div>
           <div className="mt-4 flex gap-2">
             <button type="submit" disabled={saving} className={primaryButtonClass}>
-              {saving ? "Saving..." : editingId ? "Save changes" : "Create"}
+              {saving ? t("common.saving") : editingId ? t("common.saveChanges") : t("common.create")}
             </button>
             <button
               type="button"
@@ -335,9 +335,7 @@ export default function ActivitiesPage() {
                 setEditingId(null);
               }}
               className={secondaryButtonClass}
-            >
-              Cancel
-            </button>
+            >{t("common.cancel")}</button>
           </div>
         </form>
       ) : null}
@@ -350,24 +348,24 @@ export default function ActivitiesPage() {
             onClick={() => setFilter(value)}
             className={`rounded-full px-3 py-1 text-xs font-medium ${
               filter === value
-                ? "bg-[#171717] text-white"
-                : "border border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
+                ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                : "border border-[var(--border)] text-[var(--muted)] hover:bg-[var(--surface-subtle)]"
             }`}
           >
-            {value === "all" ? "All" : value === "open" ? "Open" : "Done"}
+            {value === "all" ? t("activities.all") : value === "open" ? t("activities.open") : t("activities.done")}
           </button>
         ))}
       </div>
 
       <div className={`overflow-hidden ${cardClass}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[#eaeaea] bg-[#fafafa] text-[11px] uppercase tracking-[0.06em] text-[#888]">
+          <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[11px] uppercase tracking-[0.06em] text-[var(--subtle)]">
             <tr>
-              <th className="px-4 py-3">Done</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Subject</th>
-              <th className="px-4 py-3">Related</th>
-              <th className="px-4 py-3">Due</th>
+              <th className="px-4 py-3">{t("activities.done")}</th>
+              <th className="px-4 py-3">{t("activities.type")}</th>
+              <th className="px-4 py-3">{t("common.subject")}</th>
+              <th className="px-4 py-3">{t("activities.related")}</th>
+              <th className="px-4 py-3">{t("activities.due")}</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -375,29 +373,29 @@ export default function ActivitiesPage() {
             {visible.map((item) => (
               <tr
                 key={item.id}
-                className="group border-b border-[#f0f0f0] transition-colors last:border-0 hover:bg-[#fafafa]"
+                className="group border-b border-[var(--border-subtle)] transition-colors last:border-0 hover:bg-[var(--surface-subtle)]"
               >
                 <td className="px-4 py-3">
                   <input
                     type="checkbox"
                     checked={!!item.completed_at}
                     onChange={() => void toggleDone(item)}
-                    aria-label={`Mark ${item.subject} done`}
+                    aria-label={t("activities.markDone", { subject: item.subject })}
                   />
                 </td>
-                <td className="px-4 py-3 capitalize text-[#666]">{item.type}</td>
+                <td className="px-4 py-3 capitalize text-[var(--muted)]">{item.type}</td>
                 <td className="px-4 py-3">
-                  <p className={`font-medium ${item.completed_at ? "text-[#888] line-through" : ""}`}>
+                  <p className={`font-medium ${item.completed_at ? "text-[var(--subtle)] line-through" : ""}`}>
                     {item.subject}
                   </p>
                   {item.body ? (
-                    <p className="mt-1 max-w-md truncate text-xs text-[#666]">
+                    <p className="mt-1 max-w-md truncate text-xs text-[var(--muted)]">
                       {item.body}
                     </p>
                   ) : null}
                 </td>
-                <td className="px-4 py-3 text-[#666]">{relatedLabel(item)}</td>
-                <td className="px-4 py-3 text-[#666]">
+                <td className="px-4 py-3 text-[var(--muted)]">{relatedLabel(item)}</td>
+                <td className="px-4 py-3 text-[var(--muted)]">
                   {item.due_at ? formatDate(item.due_at) : "-"}
                 </td>
                 <td className="px-4 py-3">
@@ -405,26 +403,20 @@ export default function ActivitiesPage() {
                     <button
                       type="button"
                       onClick={() => startEdit(item)}
-                      className="text-[13px] font-medium text-[#666] transition hover:text-[#171717]"
-                    >
-                      Edit
-                    </button>
+                      className="text-[13px] font-medium text-[var(--muted)] transition hover:text-[var(--foreground)]"
+                    >{t("common.edit")}</button>
                     <button
                       type="button"
                       onClick={() => remove(item)}
                       className={dangerButtonClass}
-                    >
-                      Delete
-                    </button>
+                    >{t("common.delete")}</button>
                   </div>
                 </td>
               </tr>
             ))}
             {!loading && visible.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#666]">
-                  No activities yet.
-                </td>
+                <td colSpan={6} className="px-4 py-8 text-center text-[var(--muted)]">{t("activities.empty")}</td>
               </tr>
             ) : null}
           </tbody>

@@ -22,6 +22,7 @@ import {
   type Stage,
 } from "@/lib/crm";
 import { formatMoney } from "@/lib/format";
+import { usePreferences } from "@/components/preferences";
 
 type FormState = {
   name: string;
@@ -67,6 +68,7 @@ export default function DealsPage() {
 }
 
 function DealsPageInner() {
+  const { t } = usePreferences();
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -120,13 +122,13 @@ function DealsPageInner() {
         if (new URLSearchParams(window.location.search).get("new") === "1") setShowForm(true);
         setError("");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load deals");
+        setError(err instanceof Error ? err.message : t("deals.loadError"));
       } finally {
         setLoading(false);
       }
     }
     void boot();
-  }, []);
+  }, [t]);
 
   async function moveDeal(deal: Deal, stage: Stage) {
     if (deal.stage_id === stage.id) return;
@@ -146,7 +148,7 @@ function DealsPageInner() {
       setError("");
     } catch (err) {
       setDeals(previous);
-      setError(err instanceof Error ? err.message : "Failed to move deal");
+      setError(err instanceof Error ? err.message : t("deals.moveError"));
     }
   }
 
@@ -175,7 +177,7 @@ function DealsPageInner() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.name.trim()) {
-      setError("Name is required");
+      setError(t("deals.nameRequired"));
       return;
     }
     const stage = stages.find((item) => item.id === form.stage_id);
@@ -201,20 +203,20 @@ function DealsPageInner() {
       setShowForm(false);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create deal");
+      setError(err instanceof Error ? err.message : t("deals.createError"));
     } finally {
       setSaving(false);
     }
   }
 
   async function removeDeal(deal: Deal) {
-    if (!window.confirm(`Delete ${deal.name}?`)) return;
+    if (!window.confirm(t("deals.confirmDelete", { name: deal.name }))) return;
     try {
       await deleteDeal(deal.id);
       setDeals((current) => current.filter((item) => item.id !== deal.id));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete deal");
+      setError(err instanceof Error ? err.message : t("deals.deleteError"));
     }
   }
 
@@ -222,17 +224,17 @@ function DealsPageInner() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#888]">Sales</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#171717]">Deals</h1>
-          <p className="mt-1 text-sm text-[#666]">
-            {loading ? "Loading..." : `${pipelineDeals.length} deal${pipelineDeals.length === 1 ? "" : "s"} in this pipeline`}
+          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--subtle)]">{t("deals.eyebrow")}</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--foreground)]">{t("deals.title")}</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {loading ? t("common.loading") : t("deals.count", { count: pipelineDeals.length })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <select
-              aria-label="Pipeline"
-              className="h-9 min-w-[190px] appearance-none rounded-md border border-[#eaeaea] bg-white py-2 pl-3 pr-9 text-[13px] font-medium text-[#171717] outline-none transition hover:border-[#999] focus:border-[#999]"
+              aria-label={t("deals.pipeline")}
+              className="h-9 min-w-[190px] appearance-none rounded-md border border-[var(--border)] bg-[var(--surface)] py-2 pl-3 pr-9 text-[13px] font-medium text-[var(--foreground)] outline-none transition hover:border-[var(--border-hover)] focus:border-[var(--border-hover)]"
               value={pipelineId}
               onChange={(event) => {
                 const nextId = event.target.value;
@@ -247,73 +249,69 @@ function DealsPageInner() {
                 </option>
               ))}
             </select>
-            <svg className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </div>
-          <button type="button" onClick={startCreate} className={`${primaryButtonClass} h-9`} disabled={!pipelineId}>
-            New deal
-          </button>
+          <button type="button" onClick={startCreate} className={`${primaryButtonClass} h-9`} disabled={!pipelineId}>{t("deals.new")}</button>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-lg border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4]">
-          <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#888]">Open deals</p>
-          <p className="mt-1.5 text-lg font-semibold tracking-tight text-[#171717]">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 transition hover:border-[var(--border-strong)]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--subtle)]">{t("deals.openDeals")}</p>
+          <p className="mt-1.5 text-lg font-semibold tracking-tight text-[var(--foreground)]">
             {pipelineDeals.filter((d) => d.status === "open").length}
           </p>
         </div>
         {totals.length > 0 ? (
           totals.slice(0, 2).map(([currency, total]) => (
-            <div key={currency} className="rounded-lg border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4]">
-              <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#888]">Open value ({currency})</p>
-              <p className="mt-1.5 text-lg font-semibold tracking-tight text-[#171717]">{formatMoney(total, currency)}</p>
+            <div key={currency} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 transition hover:border-[var(--border-strong)]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--subtle)]">{t("deals.openValueCurrency", { currency })}</p>
+              <p className="mt-1.5 text-lg font-semibold tracking-tight text-[var(--foreground)]">{formatMoney(total, currency)}</p>
             </div>
           ))
         ) : (
-          <div className="rounded-lg border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4]">
-            <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#888]">Open value</p>
-            <p className="mt-1.5 text-lg font-semibold tracking-tight text-[#171717]">-</p>
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 transition hover:border-[var(--border-strong)]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--subtle)]">{t("deals.openValue")}</p>
+            <p className="mt-1.5 text-lg font-semibold tracking-tight text-[var(--foreground)]">-</p>
           </div>
         )}
-        <div className="rounded-lg border border-[#eaeaea] bg-white px-4 py-3 transition hover:border-[#d4d4d4]">
-          <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#888]">Stages</p>
-          <p className="mt-1.5 text-lg font-semibold tracking-tight text-[#171717]">{stages.length}</p>
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 transition hover:border-[var(--border-strong)]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--subtle)]">{t("deals.stages")}</p>
+          <p className="mt-1.5 text-lg font-semibold tracking-tight text-[var(--foreground)]">{stages.length}</p>
         </div>
       </div>
 
       {error ? (
-        <p className="rounded-md border border-[#fee] bg-[#fff5f5] px-3 py-2 text-sm text-[#c00]">{error}</p>
+        <p className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger)]">{error}</p>
       ) : null}
 
       {showForm ? (
         <form onSubmit={submit} className={`${cardClass} p-5`}>
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[14px] font-medium text-[#171717]">New deal</p>
-              <p className="mt-1 text-[12px] text-[#666]">Add an opportunity to the pipeline.</p>
+              <p className="text-[14px] font-medium text-[var(--foreground)]">{t("deals.new")}</p>
+              <p className="mt-1 text-[12px] text-[var(--muted)]">{t("deals.formSubtitle")}</p>
             </div>
-            <button type="button" onClick={() => setShowForm(false)} className="text-[13px] text-[#666] transition hover:text-[#171717]">
-              Close
-            </button>
+            <button type="button" onClick={() => setShowForm(false)} className="text-[13px] text-[var(--muted)] transition hover:text-[var(--foreground)]">{t("common.close")}</button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div>
-              <label className={labelClass} htmlFor="deal-name">Name</label>
-              <input id="deal-name" className={inputClass} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required placeholder="e.g. Website redesign" />
+              <label className={labelClass} htmlFor="deal-name">{t("common.name")}</label>
+              <input id="deal-name" className={inputClass} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required placeholder={t("deals.namePlaceholder")} />
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-company">Company</label>
+              <label className={labelClass} htmlFor="deal-company">{t("common.company")}</label>
               <select id="deal-company" className={inputClass} value={form.company_id} onChange={(event) => setForm({ ...form, company_id: event.target.value })}>
-                <option value="">No company</option>
+                <option value="">{t("deals.noCompany")}</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>{company.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-stage">Stage</label>
+              <label className={labelClass} htmlFor="deal-stage">{t("deals.stage")}</label>
               <select id="deal-stage" className={inputClass} value={form.stage_id} onChange={(event) => setForm({ ...form, stage_id: event.target.value })}>
                 {stages.map((stage) => (
                   <option key={stage.id} value={stage.id}>{stage.name}</option>
@@ -321,28 +319,26 @@ function DealsPageInner() {
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-amount">Amount</label>
+              <label className={labelClass} htmlFor="deal-amount">{t("deals.amount")}</label>
               <input id="deal-amount" type="number" min="0" step="0.01" className={inputClass} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="0.00" />
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-currency">Currency</label>
+              <label className={labelClass} htmlFor="deal-currency">{t("deals.currency")}</label>
               <select id="deal-currency" className={inputClass} value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>
                 <option value="PHP">PHP</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="deal-close">Expected close</label>
+              <label className={labelClass} htmlFor="deal-close">{t("deals.expectedClose")}</label>
               <input id="deal-close" type="date" className={inputClass} value={form.expected_close_date} onChange={(event) => setForm({ ...form, expected_close_date: event.target.value })} />
             </div>
           </div>
           <div className="mt-5 flex gap-2">
             <button type="submit" disabled={saving} className={primaryButtonClass}>
-              {saving ? "Saving..." : "Create deal"}
+              {saving ? t("common.saving") : t("deals.create")}
             </button>
-            <button type="button" onClick={() => setShowForm(false)} className={secondaryButtonClass}>
-              Cancel
-            </button>
+            <button type="button" onClick={() => setShowForm(false)} className={secondaryButtonClass}>{t("common.cancel")}</button>
           </div>
         </form>
       ) : null}
@@ -362,23 +358,23 @@ function DealsPageInner() {
                 onDragOver={(event) => { event.preventDefault(); setDragOverStage(stage.id); }}
                 onDragLeave={() => setDragOverStage((cur) => (cur === stage.id ? null : cur))}
                 onDrop={(event) => onDrop(event, stage)}
-                className={`flex min-h-[420px] flex-col rounded-lg border bg-[#fcfcfc] transition-colors ${
-                  isOver ? "border-[#999] bg-[#f7f7f7]" : "border-[#eaeaea]"
+                className={`flex min-h-[420px] flex-col rounded-lg border bg-[var(--surface-subtle)] transition-colors ${
+                  isOver ? "border-[var(--border-hover)] bg-[var(--surface-subtle)]" : "border-[var(--border)]"
                 }`}
               >
-                <div className="border-b border-[#ebebeb] px-3 py-2.5">
+                <div className="border-b border-[var(--border)] px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <p className="truncate text-[12px] font-semibold text-[#171717]">{stage.name}</p>
-                      <span className="rounded-full bg-[#f0f0f0] px-1.5 py-0.5 text-[10px] font-medium text-[#666]">
+                      <p className="truncate text-[12px] font-semibold text-[var(--foreground)]">{stage.name}</p>
+                      <span className="rounded-full bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--muted)]">
                         {stageDeals.length}
                       </span>
                     </div>
-                    <span className="shrink-0 text-[10px] text-[#888]">{stage.probability}%</span>
+                    <span className="shrink-0 text-[10px] text-[var(--subtle)]">{stage.probability}%</span>
                   </div>
                   <div className="mt-1.5 flex min-h-[16px] flex-wrap gap-x-2 gap-y-0.5">
                     {Array.from(stageValue.entries()).map(([currency, value]) => (
-                      <span key={currency} className="text-[10px] text-[#888]">
+                      <span key={currency} className="text-[10px] text-[var(--subtle)]">
                         {formatMoney(value, currency)}
                       </span>
                     ))}
@@ -392,47 +388,43 @@ function DealsPageInner() {
                       draggable
                       onDragStart={(event) => onDragStart(event, deal)}
                       onDragEnd={() => { setDraggingId(null); setDragOverStage(null); }}
-                      className={`group cursor-grab rounded-md border border-[#eaeaea] bg-white p-3 shadow-[0_1px_1px_rgba(0,0,0,0.02)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[#cfcfcf] hover:shadow-[0_6px_16px_rgba(0,0,0,0.04)] active:cursor-grabbing ${
+                      className={`group cursor-grab rounded-md border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[var(--shadow-sm)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-md)] active:cursor-grabbing ${
                         draggingId === deal.id ? "opacity-50" : ""
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="min-w-0 truncate text-[13px] font-medium text-[#171717]">{deal.name}</p>
+                        <p className="min-w-0 truncate text-[13px] font-medium text-[var(--foreground)]">{deal.name}</p>
                       </div>
-                      <p className="mt-1 truncate text-[11px] text-[#888]">
-                        {deal.company_id ? companyNames.get(deal.company_id) ?? "Unknown company" : "No company"}
+                      <p className="mt-1 truncate text-[11px] text-[var(--subtle)]">
+                        {deal.company_id ? companyNames.get(deal.company_id) ?? t("deals.unknownCompany") : t("deals.noCompany")}
                       </p>
                       <div className="mt-2.5 flex items-center justify-between gap-2">
-                        <p className="text-[13px] font-semibold text-[#171717]">
+                        <p className="text-[13px] font-semibold text-[var(--foreground)]">
                           {formatMoney(Number(deal.amount), deal.currency)}
                         </p>
-                        <span className="text-[10px] text-[#888]">{deal.expected_close_date ? new Date(deal.expected_close_date).toLocaleDateString() : ""}</span>
+                        <span className="text-[10px] text-[var(--subtle)]">{deal.expected_close_date ? new Date(deal.expected_close_date).toLocaleDateString() : ""}</span>
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className="rounded bg-[#fafafa] px-1.5 py-0.5 text-[10px] text-[#666] ring-1 ring-[#efefef]">{deal.probability}%</span>
+                        <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--muted)] ring-1 ring-[var(--border)]">{deal.probability}%</span>
                         <button
                           type="button"
                           onClick={() => removeDeal(deal)}
-                          className="text-[11px] font-medium text-[#c00] opacity-0 transition hover:text-[#e00] group-hover:opacity-100"
-                        >
-                          Delete
-                        </button>
+                          className="text-[11px] font-medium text-[var(--danger)] opacity-0 transition hover:text-[var(--danger-hover)] group-hover:opacity-100"
+                        >{t("common.delete")}</button>
                       </div>
                     </div>
                   ))}
                   {stageDeals.length === 0 ? (
                     <div className={`flex flex-1 items-center justify-center rounded-md border border-dashed px-3 py-8 text-center text-[11px] transition ${
-                      isOver ? "border-[#999] bg-white text-[#444]" : "border-[#e5e5e5] text-[#999]"
-                    }`}>
-                      Drop deals here
-                    </div>
+                      isOver ? "border-[var(--border-hover)] bg-[var(--surface)] text-[var(--foreground-secondary)]" : "border-[var(--border-strong)] text-[var(--placeholder)]"
+                    }`}>{t("deals.dropHere")}</div>
                   ) : null}
                 </div>
               </div>
             );
           })}
           {!loading && stages.length === 0 ? (
-            <div className="col-span-5 rounded-lg border border-[#eaeaea] bg-white p-8 text-sm text-[#666]">No pipeline stages found.</div>
+            <div className="col-span-5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8 text-sm text-[var(--muted)]">{t("deals.noStages")}</div>
           ) : null}
         </div>
       </div>

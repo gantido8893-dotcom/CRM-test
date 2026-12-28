@@ -12,10 +12,10 @@ export default async function AppLayout({
 }) {
   if (!getSupabaseEnv()) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#fafafa] p-8 text-[#171717]">
-        <div className="max-w-md rounded-lg border border-[#eaeaea] bg-white p-6">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--surface-subtle)] p-8 text-[var(--foreground)]">
+        <div className="max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
           <h1 className="text-lg font-semibold">Supabase not configured</h1>
-          <p className="mt-2 text-sm text-[#666]">
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Copy apps/web/.env.example to .env.local and set the Supabase values.
           </p>
         </div>
